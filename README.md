@@ -35,12 +35,30 @@ Running on **`google/gemini-3.8-flash`** (Vertex AI) with **zero manual curation
   - `qwen2.5:3b` (10 seeds): gate rejected `10/10` underfit programs (`0%` false promotions, `0` regressions vs `A3_neural`).
   - `google/gemini-3.8-flash` (3 blind seeds): **`1.000 ± 0.000`** exact hold-out accuracy in `A3_neural` and **`1.000 ± 0.000`** in `A4_worldcoder_gated` (**`100%` promoted on attempt `1/3`**), compiling discovered rules into a sandboxed Python simulator (`$0` / `<1 ms` per counterfactual query).
 
-### 4. Scale & Latency (7,500 chunks / 500 docs — SQLite WAL + FTS5 stdlib)
+### 4. External Benchmark: LongMemEval (`knowledge-update`, `xiaowu0162/longmemeval-cleaned`, `N=15`)
+Evaluated on `google/gemini-3.8-flash` + `nomic-embed-text` (~40 real multi-turn chat sessions per question, zero oracle hints):
+
+| System | Judge Accuracy | Latest Recall@5 | Stale Rate@5 | Avg Chars |
+| :--- | :---: | :---: | :---: | :---: |
+| `B2_dense_k5` (`nomic-embed-text`) | `0.733` (`11/15`) | `0.800` | `0.800` | `7755` |
+| `B4_hybrid_rerank_k5` (`Hybrid + LLM Reranker`) | `0.800` (`12/15`) | `1.000` | `0.933` | `7800` |
+| `B1_bm25_k5` | `0.867` (`13/15`) | `0.933` | `0.933` | `7852` |
+| `B3_hybrid_rrf_k5` | **`0.933`** (`14/15`) | `0.933` | `0.800` | `7751` |
+| **`P_palace_hybrid_evoscm`** *(opt-in Hybrid RRF + EvoSCM)* | **`0.933`** (`14/15`) | `0.933` | `0.800` | `7777` |
+
+*(Honest note: on casual multi-topic chat logs, document-level EvoSCM stayed conservative with `0` false-positive supersessions while opt-in Hybrid RRF tied #1 at `0.933`, outperforming BM25 `+6.6 pp`, Hybrid+Reranker `+13.3 pp`, and Dense `+20.0 pp`. Sub-session conversational fact updates are planned for v0.5.)*
+
+### 5. Scale & Latency (7,500 chunks / 500 docs — SQLite WAL + FTS5 stdlib)
 - **Load:** `28.4 ms` (`9.2×` faster than legacy JSON) | **Incremental `+1 doc` write:** `11.9 ms` (`8.5×` faster) | **FTS5 BM25:** `14.3 ms` | **End-to-end `palace.query()`:** `28.7 ms`.
 
 ---
 
 ## Quick Start
+
+### Install (1 command)
+```bash
+pip install -e ".[dev]"
+```
 
 ### Run the Test Suite (CPU, ~4s)
 ```bash
@@ -49,11 +67,10 @@ pytest -q tests/
 
 ### Run the Zero-Dependency MCP Server (`stdio`, SQLite + FTS5)
 ```bash
-PYTHONPATH=src python3 -m palace.mcp_server \
-  --palace-dir ./palace_data \
-  --default-profile full_cloud \
-  --storage sqlite
+mental-palace-mcp --palace-dir ./palace_data --default-profile full_cloud --storage sqlite
 ```
+*(Or without installing: `PYTHONPATH=src python3 -m palace.mcp_server --palace-dir ./palace_data --default-profile full_cloud --storage sqlite`. Add `--embed-model nomic-embed-text` for opt-in Hybrid `FTS5 + Dense RRF` retrieval.)*
+
 Exposes **2 primary high-level tools** (`palace_remember`, `palace_recall`), **7 low-level primitives** (`palace_ingest_document`, `palace_propose_claim`, `palace_revise_belief`, `palace_query`, `palace_dereference_chunks`, `palace_sleep_consolidate`, `palace_curiosity_frontier`), and **3 resources** (`palace://stats`, `palace://revision-log`, `palace://curiosity-frontier`).
 
 See [docs/MCP_SETUP.md](docs/MCP_SETUP.md) for copy-paste configs for **Antigravity**, **Claude Desktop**, and **Cursor**.
@@ -62,11 +79,16 @@ See [docs/MCP_SETUP.md](docs/MCP_SETUP.md) for copy-paste configs for **Antigrav
 
 ## Repository Structure
 
-- `src/palace/` — Core runtime: `cold_store.py`, `mental_palace.py`, `sqlite_store.py`, `schema.py`, `llm_client.py`, `baselines.py`, `mcp_server.py`.
+- `src/palace/` — Core runtime: `cold_store.py` (with opt-in `HttpEmbeddingClient` & `search_hybrid`), `mental_palace.py`, `sqlite_store.py`, `schema.py`, `llm_client.py`, `baselines.py`, `mcp_server.py`.
 - `experiments/exp0_bacterial_confinement/` — Single-paper contamination-free QA benchmark (Nature Comms July 2026).
 - `experiments/exp1_multi_doc_interference/` — 12-paper (303 chunks) multi-doc interference & belief revision benchmark.
 - `experiments/exp2_blackbox_lab/` — Zero-leakage black-box active-curiosity virtual lab (Real & Blind `--anonymize`).
 - `experiments/exp3_worldcoder/` — Sandboxed executable WorldCoder synthesis + SCL Promotion Gate.
 - `experiments/exp_living_kb/` — Versioned technical docs benchmark (Helios Cloud Platform) with TF-IDF, BM25, Recency, Dense, Hybrid RRF, and Hybrid + LLM Reranker baselines.
+- `experiments/exp_longmemeval/` — External LongMemEval (`knowledge-update`) public benchmark runner.
 - `docs/` — [FOUNDATIONS_AND_MATHEMATICS.md](docs/FOUNDATIONS_AND_MATHEMATICS.md), [MCP_SETUP.md](docs/MCP_SETUP.md), [HANDOFF_STATE.md](docs/HANDOFF_STATE.md).
-- `tests/` — 43 deterministic CPU unit & integration tests.
+- `tests/` — 45 deterministic CPU unit & integration tests.
+
+## License
+
+[MIT](LICENSE)

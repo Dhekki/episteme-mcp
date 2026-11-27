@@ -38,9 +38,12 @@ printf '%s\n%s\n' \
 | `--palace-dir` | `PALACE_DIR` | `./palace_data` | Directory storing `palace.sqlite` (or legacy JSON files). |
 | `--default-profile` | — | `balanced_7b` | Default budget profile for `palace_recall` / `palace_query` (`compact_3b`, `balanced_7b`, `full_cloud`). |
 | `--storage` | `PALACE_STORAGE` | `sqlite` | Persistence backend: `sqlite` (WAL + FTS5, recommended), `json`, or `auto`. |
+| `--embed-model` | `PALACE_EMBED_MODEL` | `None` | Optional opt-in embedding model for Hybrid `FTS5 + Dense RRF` retrieval (keeps zero-infra default when unset). |
+| `--embed-base-url` | `PALACE_EMBED_BASE_URL` | `http://localhost:11434/v1` | OpenAI-compatible or Ollama base URL for opt-in embeddings. |
 | `--sleep-llm-base-url` | `PALACE_SLEEP_LLM_BASE_URL` | `None` | Optional OpenAI-compatible/Ollama/Vertex base URL for LLM sleep adjudication. |
 | `--sleep-llm-model` | `PALACE_SLEEP_LLM_MODEL` | `None` | Optional model name for sleep conflict & cross-version supersession adjudication. |
 | — | `PALACE_SLEEP_LLM_API_KEY` | `"EMPTY"` | Optional API key (`"gcloud"` for Vertex AI) for the sleep adjudicator endpoint. |
+| — | `PALACE_EMBED_API_KEY` | `"EMPTY"` | Optional API key for the opt-in embedding endpoint. |
 
 ---
 
