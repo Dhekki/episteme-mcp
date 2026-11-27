@@ -13,6 +13,8 @@ import re
 import sqlite3
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
+
 from .schema import (
     BeliefRevisionEvent,
     CausalClaim,
@@ -97,6 +99,12 @@ def init_schema(con: sqlite3.Connection) -> bool:
             seq INTEGER PRIMARY KEY AUTOINCREMENT,
             event_id TEXT UNIQUE NOT NULL,
             data_json TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS chunk_embeddings (
+            chunk_id TEXT PRIMARY KEY,
+            model TEXT NOT NULL,
+            dim INTEGER NOT NULL,
+            vec BLOB NOT NULL
         );
         """
     )
@@ -229,6 +237,26 @@ def save_palace_sqlite(palace: Any, directory: str) -> str:
                     ],
                 )
 
+            # Persist any newly computed opt-in dense embeddings incrementally
+            chunk_embs: Dict[str, Any] = getattr(store, "_chunk_embeddings", {})
+            synced_embs: set = getattr(store, "_sqlite_synced_embeddings", set())
+            if synced_db_path != db_path:
+                synced_embs = set()
+            emb_model = getattr(store, "embed_model_name", "") or "default"
+            new_embs = [
+                (cid, emb_model, int(vec.shape[0]), vec.astype(np.float32).tobytes())
+                for cid, vec in chunk_embs.items()
+                if cid not in synced_embs
+            ]
+            if new_embs:
+                con.executemany(
+                    """
+                    INSERT OR REPLACE INTO chunk_embeddings (chunk_id, model, dim, vec)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    new_embs,
+                )
+
             row = con.execute("SELECT value FROM meta WHERE key='write_seq'").fetchone()
             next_seq = int(row[0]) + 1 if row else 1
             con.execute(
@@ -240,6 +268,7 @@ def save_palace_sqlite(palace: Any, directory: str) -> str:
         store._sqlite_fts_enabled = fts_ok
         store._sqlite_synced_docs = set(store.documents.keys())
         store._sqlite_synced_chunks = set(store.chunks.keys())
+        store._sqlite_synced_embeddings = set(chunk_embs.keys())
         return db_path
     finally:
         con.close()
@@ -297,6 +326,26 @@ def load_palace_sqlite(directory: str, palace_cls: Any, cold_store_cls: Any, nor
 
         store._sqlite_synced_docs = set(store.documents.keys())
         store._sqlite_synced_chunks = set(store.chunks.keys())
+
+        # Load any persisted opt-in chunk embeddings if table exists
+        has_emb_table = bool(
+            con.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='chunk_embeddings'"
+            ).fetchone()
+        )
+        if has_emb_table:
+            loaded_model = ""
+            for cid, model, dim, blob in con.execute(
+                "SELECT chunk_id, model, dim, vec FROM chunk_embeddings"
+            ):
+                if cid in store.chunks and blob:
+                    arr = np.frombuffer(blob, dtype=np.float32)
+                    if arr.size == dim:
+                        store._chunk_embeddings[cid] = arr.copy()
+                        loaded_model = model
+            if loaded_model:
+                store.embed_model_name = loaded_model
+                store._sqlite_synced_embeddings = set(store._chunk_embeddings.keys())
 
         palace = palace_cls(store)
         for (data_json,) in con.execute("SELECT data_json FROM concepts"):

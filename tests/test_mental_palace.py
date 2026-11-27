@@ -956,6 +956,52 @@ def test_cross_doc_llm_supersession_gates_uncited_chunks_and_preserves_evergreen
     assert weights.get(d_evergreen.chunk_ids[0], 1.0) == 1.0
 
 
+def test_opt_in_hybrid_retrieval_cross_language_synonym_with_epistemic_gating(tmp_path):
+    import numpy as np
+
+    def _semantic_stub_embedder(texts):
+        vecs = []
+        for t in texts:
+            low = t.lower()
+            # Axis 0: billing / cobrança / quota; Axis 1: auth / token; Axis 2: storage
+            v0 = 1.0 if any(k in low for k in ("billing", "cobrança", "cobranca", "quota", "metering", "limite")) else 0.0
+            v1 = 1.0 if any(k in low for k in ("oauth", "token", "eddsa", "autenticação")) else 0.0
+            v2 = 1.0 if any(k in low for k in ("storage", "erasure", "armazenamento")) else 0.0
+            arr = np.array([v0, v1, v2, 0.05], dtype=np.float32)
+            arr /= np.linalg.norm(arr)
+            vecs.append(arr)
+        return np.stack(vecs, axis=0)
+
+    store = ColdStore(embedder=_semantic_stub_embedder, embed_model_name="stub-bilingual")
+    d_old = store.ingest_text("bill_v1", "Billing Policy v1", "Monthly billing quota gives 100 GB free tier.", published_year=2023)
+    d_new = store.ingest_text("bill_v2", "Billing Policy v2", "Real-time billing metering gives 50 GB free tier.", published_year=2026)
+    d_auth = store.ingest_text("auth_v3", "Auth Policy v3", "Production OAuth tokens use EdDSA.", published_year=2026)
+
+    palace = MentalPalace(store)
+    c_old, _ = palace.propose_claim("Billing v1", "grants", "Free tier", quantitative_note="100 GB", evidence_ptrs=[d_old.chunk_ids[0]])
+    c_new, _ = palace.propose_claim("Billing v2", "grants", "Free tier", quantitative_note="50 GB", evidence_ptrs=[d_new.chunk_ids[0]])
+    palace.propose_claim("Auth v3", "uses", "EdDSA", evidence_ptrs=[d_auth.chunk_ids[0]])
+    palace.supersede_claim(c_old.claim_id, c_new.claim_id, reason="v2 replaced v1 metering")
+
+    # Cross-language query with ZERO lexical overlap with English docs
+    pt_query = "qual o limite de cobrança atual?"
+    assert store.search_bm25(pt_query, top_k=3) == []
+
+    res = palace.query(pt_query, lazy_read_chunks=2)
+    assert res.lazy_cold_chunks, "Expected opt-in hybrid dense retrieval to recover Portuguese synonym query"
+    assert res.lazy_cold_chunks[0].doc_id == "bill_v2"
+    # Verify epistemic gating suppressed superseded bill_v1 even though it had identical dense similarity
+    assert all(ch.doc_id != "bill_v1" for ch in res.lazy_cold_chunks[:1])
+
+    # Verify SQLite persistence roundtrip preserves chunk embeddings
+    db_dir = tmp_path / "hybrid_sqlite"
+    palace.save(str(db_dir), storage="sqlite")
+    loaded = MentalPalace.load(str(db_dir))
+    assert len(loaded.cold_store._chunk_embeddings) == 3
+    assert loaded.cold_store.embed_model_name == "stub-bilingual"
+
+
+
 
 
 

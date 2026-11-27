@@ -1258,7 +1258,7 @@ class MentalPalace:
         passage_epist = self._passage_epistemic_weights() if use_epistemic_weights else {}
 
         raw_passage_seeds = (
-            self.cold_store.search_bm25(query, top_k=max(8, lazy_read_chunks + 4))
+            self.cold_store.search_hybrid(query, top_k=max(8, lazy_read_chunks + 4))
             if use_dual_passage_graph
             else []
         )
@@ -1270,7 +1270,7 @@ class MentalPalace:
                 passage_seeds.append((ch, adj_sc))
 
         concept_ids = list(self.concepts.keys())
-        # Include all chunks referenced by claims + any BM25 passage seeds
+        # Include all chunks referenced by claims + any lexical/hybrid passage seeds
         passage_id_set: Set[str] = {ch.chunk_id for ch, _ in passage_seeds}
         if use_dual_passage_graph:
             for clm in self.claims.values():
@@ -1284,15 +1284,15 @@ class MentalPalace:
         n_total = n_c + n_p
 
         if n_total == 0 or (not concept_seeds and not passage_seeds):
-            bm25_hits = self.cold_store.search_bm25(query, top_k=lazy_read_chunks)
+            fallback_hits = self.cold_store.search_hybrid(query, top_k=lazy_read_chunks)
             return PalaceQueryResult(
                 query=query,
                 seed_concepts=[],
                 activated_concepts=[],
                 active_claims=[],
                 historical_claims=[],
-                lazy_cold_chunks=[c for c, _ in bm25_hits],
-                epistemic_alerts=["No concepts matched in Mental Palace; fell back to ColdStore BM25."],
+                lazy_cold_chunks=[c for c, _ in fallback_hits],
+                epistemic_alerts=["No concepts matched in Mental Palace; fell back to ColdStore retrieval."],
             )
 
         c_to_idx = {cid: i for i, cid in enumerate(concept_ids)}

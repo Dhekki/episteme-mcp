@@ -12,8 +12,12 @@ import json
 import math
 import os
 import re
-from collections import Counter
-from typing import Dict, Iterable, List, Optional, Tuple
+import urllib.error
+import urllib.request
+from collections import Counter, defaultdict
+from typing import Callable, Dict, Iterable, List, Optional, Tuple
+
+import numpy as np
 
 from .schema import ColdChunk, ColdDocument
 
@@ -42,10 +46,63 @@ def tokenize(text: str) -> List[str]:
     return out
 
 
+class HttpEmbeddingClient:
+    """Zero-dependency HTTP embedding client (OpenAI /v1/embeddings with Ollama /api/embed fallback)."""
+
+    def __init__(
+        self,
+        model_name: str,
+        base_url: str = "http://localhost:11434/v1",
+        api_key: str = "EMPTY",
+        timeout: int = 60,
+    ) -> None:
+        self.model_name = model_name.strip()
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+        self.timeout = timeout
+
+    def __call__(self, texts: List[str]) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, 0), dtype=np.float32)
+        req_body = json.dumps({"model": self.model_name, "input": texts}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base_url}/embeddings",
+            data=req_body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            rows = sorted(data["data"], key=lambda item: item["index"])
+            arr = np.asarray([row["embedding"] for row in rows], dtype=np.float32)
+        except urllib.error.HTTPError:
+            root = re.sub(r"/v1/?$", "", self.base_url)
+            ollama_body = json.dumps({"model": self.model_name, "input": texts}).encode("utf-8")
+            ollama_req = urllib.request.Request(
+                f"{root}/api/embed",
+                data=ollama_body,
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(ollama_req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            arr = np.asarray(data["embeddings"], dtype=np.float32)
+
+        norms = np.linalg.norm(arr, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        return (arr / norms).astype(np.float32)
+
+
 class ColdStore:
     """Immutable append-only store of raw documents and chunks with O(1) pointer dereferencing."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        embedder: Optional[Callable[[List[str]], np.ndarray]] = None,
+        embed_model_name: str = "",
+    ) -> None:
         self.documents: Dict[str, ColdDocument] = {}
         self.chunks: Dict[str, ColdChunk] = {}
         # Lightweight BM25 index structures (rebuilt cheaply in CPU)
@@ -58,6 +115,24 @@ class ColdStore:
         self._sqlite_fts_enabled: bool = False
         self._sqlite_synced_docs: set = set()
         self._sqlite_synced_chunks: set = set()
+        # Optional opt-in dense embeddings for Hybrid (FTS5/BM25 + Dense RRF) retrieval
+        self.embedder: Optional[Callable[[List[str]], np.ndarray]] = embedder
+        self.embed_model_name: str = embed_model_name or getattr(embedder, "model_name", "")
+        self._chunk_embeddings: Dict[str, np.ndarray] = {}
+        self._sqlite_synced_embeddings: set = set()
+
+    def configure_embedder(
+        self,
+        embedder: Optional[Callable[[List[str]], np.ndarray]],
+        model_name: str = "",
+    ) -> None:
+        """Attach or replace an opt-in embedding function for Hybrid RRF retrieval."""
+        resolved_name = model_name or getattr(embedder, "model_name", "")
+        if resolved_name != self.embed_model_name:
+            self._chunk_embeddings.clear()
+            self._sqlite_synced_embeddings.clear()
+        self.embedder = embedder
+        self.embed_model_name = resolved_name
 
     def ingest_text(
         self,
@@ -234,6 +309,99 @@ class ColdStore:
 
         scores.sort(key=lambda x: x[1], reverse=True)
         return [(self.chunks[cid], sc) for cid, sc in scores[:top_k]]
+
+    def _ensure_chunk_embeddings(
+        self,
+        chunk_ids: List[str],
+        batch_size: int = 32,
+    ) -> None:
+        if self.embedder is None:
+            return
+        missing = [cid for cid in chunk_ids if cid not in self._chunk_embeddings and cid in self.chunks]
+        if not missing:
+            return
+        for start in range(0, len(missing), batch_size):
+            batch_ids = missing[start : start + batch_size]
+            batch_texts = [self.chunks[cid].text for cid in batch_ids]
+            vecs = np.asarray(self.embedder(batch_texts), dtype=np.float32)
+            if vecs.ndim == 1:
+                vecs = vecs.reshape(1, -1)
+            norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            vecs = (vecs / norms).astype(np.float32)
+            for cid, vec in zip(batch_ids, vecs):
+                self._chunk_embeddings[cid] = vec
+
+    def search_dense(
+        self,
+        query: str,
+        top_k: int = 5,
+        exclude_sections: Tuple[str, ...] = ("References",),
+    ) -> List[Tuple[ColdChunk, float]]:
+        """Opt-in dense semantic search over ColdStore chunks (returns [] if no embedder configured)."""
+        if self.embedder is None or not self.chunks:
+            return []
+        eligible_ids = [
+            cid
+            for cid, ch in self.chunks.items()
+            if not (exclude_sections and ch.section in exclude_sections)
+        ]
+        if not eligible_ids:
+            return []
+        self._ensure_chunk_embeddings(eligible_ids)
+        valid_ids = [cid for cid in eligible_ids if cid in self._chunk_embeddings]
+        if not valid_ids:
+            return []
+        q_arr = np.asarray(self.embedder([query]), dtype=np.float32)
+        q_vec = q_arr[0] if q_arr.ndim == 2 else q_arr
+        q_norm = float(np.linalg.norm(q_vec))
+        if q_norm == 0.0:
+            return []
+        q_vec = q_vec / q_norm
+
+        mat = np.stack([self._chunk_embeddings[cid] for cid in valid_ids], axis=0)
+        sims = mat @ q_vec
+        top_idx = np.argsort(-sims)[:top_k]
+        return [
+            (self.chunks[valid_ids[int(idx)]], float(sims[int(idx)]))
+            for idx in top_idx
+            if float(sims[int(idx)]) > 0.0
+        ]
+
+    def search_hybrid(
+        self,
+        query: str,
+        top_k: int = 5,
+        rrf_k: int = 60,
+        pool_k: int = 20,
+        exclude_sections: Tuple[str, ...] = ("References",),
+    ) -> List[Tuple[ColdChunk, float]]:
+        """Hybrid FTS5/BM25 + opt-in Dense RRF search.
+
+        When no embedder is configured, delegates directly to `search_bm25` (zero overhead).
+        When an embedder is attached, fuses lexical FTS5/BM25 and dense cosine rankings via
+        Reciprocal Rank Fusion (RRF), recovering pure-synonym and cross-language queries while
+        preserving downstream Epistemic Passage Gating in MentalPalace.
+        """
+        if self.embedder is None:
+            return self.search_bm25(query, top_k=top_k, exclude_sections=exclude_sections)
+
+        effective_pool = max(pool_k, top_k * 2)
+        bm25_hits = self.search_bm25(query, top_k=effective_pool, exclude_sections=exclude_sections)
+        try:
+            dense_hits = self.search_dense(query, top_k=effective_pool, exclude_sections=exclude_sections)
+        except Exception:
+            # Graceful fallback to lexical FTS5/BM25 if external embedding endpoint is unreachable
+            return bm25_hits[:top_k]
+
+        rrf_scores: Dict[str, float] = defaultdict(float)
+        for rank, (ch, _) in enumerate(bm25_hits, 1):
+            rrf_scores[ch.chunk_id] += 1.0 / (rrf_k + rank)
+        for rank, (ch, _) in enumerate(dense_hits, 1):
+            rrf_scores[ch.chunk_id] += 1.0 / (rrf_k + rank)
+
+        ranked = sorted(rrf_scores.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
+        return [(self.chunks[cid], float(sc)) for cid, sc in ranked if cid in self.chunks]
 
     def save(self, path: str) -> None:
         abs_path = os.path.abspath(path)

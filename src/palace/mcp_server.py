@@ -17,7 +17,7 @@ import sys
 import threading
 from typing import Any, Callable, Dict, List, Optional, TextIO, Tuple
 
-from .cold_store import ColdStore
+from .cold_store import ColdStore, HttpEmbeddingClient
 from .llm_client import OpenAICompatibleClient
 from .mental_palace import EpistemicControllerError, MentalPalace
 from .schema import ClaimStatus
@@ -77,6 +77,9 @@ class PalaceMCPService:
         sleep_llm_model: Optional[str] = None,
         sleep_llm_api_key: str = "EMPTY",
         storage: str = "sqlite",
+        embed_model: Optional[str] = None,
+        embed_base_url: str = "http://localhost:11434/v1",
+        embed_api_key: str = "EMPTY",
     ) -> None:
         if default_profile not in VALID_BUDGET_PROFILES:
             raise ValueError(
@@ -93,17 +96,32 @@ class PalaceMCPService:
         self.sleep_llm_model = sleep_llm_model
         self.sleep_llm_api_key = sleep_llm_api_key
         self.storage = storage
+        self._embedder = (
+            HttpEmbeddingClient(
+                model_name=embed_model,
+                base_url=embed_base_url,
+                api_key=embed_api_key,
+            )
+            if (embed_model and embed_model.strip())
+            else None
+        )
         self._lock = threading.RLock()
         self._fingerprint: Optional[Tuple[Any, ...]] = None
 
         fp = self._get_disk_fingerprint()
         if fp is not None:
             self.palace = MentalPalace.load(self.palace_dir)
+            self._attach_embedder()
             self._fingerprint = fp
             _log_stderr(f"Loaded Mental Palace ({fp[0]}) from {self.palace_dir}")
         else:
             self.palace = MentalPalace(ColdStore())
+            self._attach_embedder()
             _log_stderr(f"Initialized empty Mental Palace (storage={self.storage}) for {self.palace_dir}")
+
+    def _attach_embedder(self) -> None:
+        if self._embedder is not None:
+            self.palace.cold_store.configure_embedder(self._embedder, model_name=self._embedder.model_name)
 
     def _palace_paths(self) -> Tuple[str, str]:
         return (
@@ -147,6 +165,7 @@ class PalaceMCPService:
             if disk_fp is None or disk_fp == self._fingerprint:
                 return False
             self.palace = MentalPalace.load(self.palace_dir)
+            self._attach_embedder()
             self._fingerprint = disk_fp
             _log_stderr(f"Reloaded Mental Palace after external disk update in {self.palace_dir}")
             return True
@@ -1182,6 +1201,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=os.environ.get("PALACE_STORAGE", "sqlite"),
         help="Persistence backend: 'sqlite' (default, WAL + FTS5), 'json', or 'auto' (env: PALACE_STORAGE).",
     )
+    parser.add_argument(
+        "--embed-model",
+        default=os.environ.get("PALACE_EMBED_MODEL"),
+        help="Optional opt-in dense embedding model for Hybrid FTS5+Dense RRF retrieval (env: PALACE_EMBED_MODEL).",
+    )
+    parser.add_argument(
+        "--embed-base-url",
+        default=os.environ.get("PALACE_EMBED_BASE_URL", "http://localhost:11434/v1"),
+        help="Embedding endpoint base URL for opt-in Hybrid retrieval (env: PALACE_EMBED_BASE_URL).",
+    )
     return parser
 
 
@@ -1189,6 +1218,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
     api_key = os.environ.get("PALACE_SLEEP_LLM_API_KEY", "EMPTY")
+    embed_api_key = os.environ.get("PALACE_EMBED_API_KEY", "EMPTY")
     service = PalaceMCPService(
         palace_dir=args.palace_dir,
         default_profile=args.default_profile,
@@ -1197,10 +1227,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         sleep_llm_model=args.sleep_llm_model,
         sleep_llm_api_key=api_key,
         storage=args.storage,
+        embed_model=args.embed_model,
+        embed_base_url=args.embed_base_url,
+        embed_api_key=embed_api_key,
     )
     server = MCPStdioServer(service)
     _log_stderr(
-        f"Serving MCP stdio (profile={args.default_profile}, storage={args.storage}, dir={service.palace_dir})"
+        f"Serving MCP stdio (profile={args.default_profile}, storage={args.storage}, "
+        f"hybrid={bool(args.embed_model)}, dir={service.palace_dir})"
     )
     server.serve_streams(sys.stdin, sys.stdout)
     return 0
