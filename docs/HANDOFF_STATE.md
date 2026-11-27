@@ -177,15 +177,21 @@ Suporte nativo a Vertex AI (`--api-key gcloud` com refresh automático de token,
    - `palace_remember` ingere texto (com `doc_id`/título auto-gerados se omitidos), aceita `claims` inline sem manipulação manual de `chunk_id`, suporta `supersedes_doc_ids` (fazendo gating epistêmico completo inclusive de chunks não citados) e executa consolidação EvoSCM automaticamente.
    - Smoke-test `stdio` ao vivo + suite completa **`43 passed`** (`pytest -q tests/`).
 
+### 4.7 Benchmark Externo: LongMemEval (`knowledge-update`, `xiaowu0162/longmemeval-cleaned`, `N=15`, `google/gemini-3.8-flash` + `nomic-embed-text`)
+- Runner externo em `experiments/exp_longmemeval/run_longmemeval.py` + testes em `tests/test_longmemeval.py` (`45 passed`).
+- Cada pergunta contém ~40 sessões reais de chat multi-turno (zero oracle hints durante a recuperação).
+- **Resultados reais (`Judge Acc` | `Latest Recall@5` | `Stale Rate@5`):**
+  - **`P_palace_hybrid_evoscm` (Palácio + Hybrid FTS5/Dense RRF): `0.933` (`14/15`)** | `Recall@5 = 0.933` | `Stale = 0.800`
+  - **`B3_hybrid_rrf_k5`: `0.933` (`14/15`)** | `Recall@5 = 0.933` | `Stale = 0.800`
+  - `B1_bm25_k5`: `0.867` (`13/15`) | `Recall@5 = 0.933` | `Stale = 0.933`
+  - `B4_hybrid_rerank_k5`: `0.800` (`12/15`) | `Recall@5 = 1.000` | `Stale = 0.933` *(o reranker colocou a sessão obsoleta em destaque no top-5, causando 3 erros de valor antigo)*
+  - `B2_dense_k5`: `0.733` (`11/15`) | `Recall@5 = 0.800` | `Stale = 0.800`
+- **Diagnóstico honesto:** `docs_superseded = 0` nas sessões de chat multi-tópico (diferente de ADRs/specs onde `7/7` foram detectados), porque sessões casuais de chat não se "substituem" como documentos inteiros — EvoSCM permaneceu conservador (`0` falsos positivos) enquanto a nova busca **Hybrid RRF opt-in** elevou o Palácio para **`0.933` (`+6,6 pp` vs BM25, `+13,3 pp` vs Hybrid+Rerank, `+20,0 pp` vs Dense)**. Atualização em nível de *fato conversacional* (sub-sessão) fica registrada como próximo marco v0.5 para chat-memory.
+
 ---
 
-## 5. Status Atual — Pronto para Release Open-Source
-Todos os **5 pontos da auditoria pré-release** foram fechados e validados com evidência empírica real:
-1. ✅ Ingestão *zero-touch* (EvoSCM Fase 2): `7/7` docs obsoletos detectados (`100%` recall, `0%` falsos positivos) tanto em `qwen2.5:3b` quanto em `google/gemini-3.8-flash`.
-2. ✅ Validação em modelo frontier (`google/gemini-3.8-flash`): venceu Living KB (`0.952`, `0` traps), Exp 1 (`0.838` vs `0.792`, arquitetura assimétrica `3B -> Frontier`), e cravou `1.000 ± 0.000` no Exp 3 *WorldCoder* (`100%` promoção).
-3. ✅ Adversários padrão 2026 (`B5_hybrid_rrf_k5` e `B6_hybrid_rerank_k5`): `P_full_cloud = 0.952 (0 traps)` e `P_balanced_10k = 0.933 (0 traps)` superaram `Hybrid + Reranker` (`0.910`, `4` traps) e `Hybrid RRF` (`0.867`, `5` traps).
-4. ✅ Escala zero-infra (`sqlite3` + `FTS5` stdlib): `9,2×` mais rápido no load e `8,5×` mais rápido em escrita incremental a 7.500 chunks.
-5. ✅ Ergonomia MCP (`palace_remember` / `palace_recall` + `docs/MCP_SETUP.md` + `README.md` atualizado).
+## 5. Status Atual — Pronto para Release Open-Source (v0.4.0)
+Todos os **5 pontos da auditoria pré-release** + **busca híbrida opt-in** + **benchmark externo LongMemEval** concluídos (`45 passed`).
 
 ---
 
@@ -193,5 +199,6 @@ Todos os **5 pontos da auditoria pré-release** foram fechados e validados com e
 ```bash
 pytest -q tests/
 python3 experiments/exp_living_kb/run_living_kb.py --mode cpu-eval
-PYTHONPATH=src python3 -m palace.mcp_server --palace-dir ./palace_data --default-profile full_cloud --storage sqlite
+python3 experiments/exp_longmemeval/run_longmemeval.py --mode retrieval-eval --limit 15
+mental-palace-mcp --palace-dir ./palace_data --default-profile full_cloud --storage sqlite
 ```
