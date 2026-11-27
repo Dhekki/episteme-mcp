@@ -1,0 +1,122 @@
+[
+  {
+    "pmcid": "PMC13632502",
+    "doi": "10.1051/parasite/2026057",
+    "title": "Proteomic identification of Acanthamoeba castellanii excretory-secretory proteins associated with Klebsiella pneumoniae capsule enlargement: a candidate role for C-type lysozyme.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13632502.txt",
+    "words": 5448
+  },
+  {
+    "pmcid": "PMC13614576",
+    "doi": "10.1371/journal.pone.0358890",
+    "title": "Co-evolution of RcsD and RcsF shapes signal transduction in the enterobacteriaceae Rcs system.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13614576.txt",
+    "words": 7898
+  },
+  {
+    "pmcid": "PMC13170283",
+    "doi": "10.1128/mbio.00567-26",
+    "title": "Lysophospholipid signaling coordinates outer membrane homeostasis in &lt;i&gt;Escherichia coli&lt;/i&gt;.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13170283.txt",
+    "words": 9727
+  },
+  {
+    "pmcid": "PMC13715707",
+    "doi": "10.1126/sciadv.aej6280",
+    "title": "Engineering bacterial morphology through MreB remodeling enhances one-carbon metabolism for sustainable bioproduction.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13715707.txt",
+    "words": 8894
+  },
+  {
+    "pmcid": "PMC13251856",
+    "doi": "10.1126/sciadv.adx6378",
+    "title": "Bacterial extracellular vesicles promote membrane repair and tolerance to polymyxin B.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13251856.txt",
+    "words": 10714
+  },
+  {
+    "pmcid": "PMC13446271",
+    "doi": "10.3389/fmicb.2026.1898632",
+    "title": "Adaptive laboratory evolution of &lt;i&gt;E. coli&lt;/i&gt; to magnesium chloride stress reveals noncanonical routes to broad chaotropic salt resistance.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Rcs\" AND \"Escherichia coli\" AND (\"envelope stress\" OR \"peptidoglycan\" OR \"capsule\")) AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13446271.txt",
+    "words": 7032
+  },
+  {
+    "pmcid": "PMC13583186",
+    "doi": "10.1099/mic.0.001770",
+    "title": "Induction of the filamentous prophage, Pf4, is conditionally regulated by PA3572 (&lt;i&gt;difP&lt;/i&gt;) in &lt;i&gt;Pseudomonas aeruginosa&lt;/i&gt; biofilms.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Cpx\" AND \"Escherichia coli\" AND \"envelope stress\") AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13583186.txt",
+    "words": 2411
+  },
+  {
+    "pmcid": "PMC13709995",
+    "doi": "10.3389/fphar.2026.1927718",
+    "title": "Repurposing farnesyltransferase inhibitors tipifarnib and lonafarnib as antibacterial agents: proteomic and functional analyses.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Cpx\" AND \"Escherichia coli\" AND \"envelope stress\") AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13709995.txt",
+    "words": 9202
+  },
+  {
+    "pmcid": "PMC13608947",
+    "doi": "10.3390/microorganisms14091918",
+    "title": "Exploratory Label-Free Proteomic Profiling of the &lt;i&gt;Escherichia coli&lt;/i&gt; Response to Sub-Inhibitory CORM-3 Exposure.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Cpx\" AND \"Escherichia coli\" AND \"envelope stress\") AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13608947.txt",
+    "words": 7998
+  },
+  {
+    "pmcid": "PMC13339815",
+    "doi": "10.1128/spectrum.02541-25",
+    "title": "Contrasts and similarities in the transcriptomic response to antimicrobial coinage metals in &lt;i&gt;Escherichia coli&lt;/i&gt;.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Cpx\" AND \"Escherichia coli\" AND \"envelope stress\") AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13339815.txt",
+    "words": 6760
+  },
+  {
+    "pmcid": "PMC12958742",
+    "doi": "10.1186/s12915-026-02513-x",
+    "title": "Dynamic response by commensal E. coli two-component system Cpx contributes to C. elegans development.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"Cpx\" AND \"Escherichia coli\" AND \"envelope stress\") AND OPEN_ACCESS:Y AND PUB_YEAR:[2025 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC12958742.txt",
+    "words": 6832
+  },
+  {
+    "pmcid": "PMC13631305",
+    "doi": "10.1038/s41467-026-76492-6",
+    "title": "Bacterial growth under confinement requires transcriptional adaptation to resist turgor pressure build-up.",
+    "journal": "",
+    "year": "2026",
+    "query_matched": "(\"turgor pressure\" OR \"cytoplasmic crowding\") AND \"Escherichia coli\" AND OPEN_ACCESS:Y AND PUB_YEAR:[2024 TO 2026]",
+    "local_text": "papers/exp1_corpus/PMC13631305.txt",
+    "words": 14557
+  }
+]

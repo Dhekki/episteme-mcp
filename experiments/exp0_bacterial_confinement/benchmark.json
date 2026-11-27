@@ -1,0 +1,214 @@
+{
+  "benchmark_id": "exp0_nature_2026_bacterial_confinement",
+  "version": "1.0",
+  "source_paper": {
+    "title": "Bacterial growth under confinement requires transcriptional adaptation to resist turgor pressure build-up",
+    "doi": "10.1038/s41467-026-76492-6",
+    "journal": "Nature Communications",
+    "accepted_date": "2026-07-21",
+    "local_text": "papers/test_corpus/nature_s41467-026-76492-6_bacterial_confinement.txt"
+  },
+  "protocol_notes": "Designed to test contamination-free scientific acquisition on a July 2026 paper. Evaluates B0 (pure small LLM), B1 (flat RAG), B2 (Mental Palace without sleep/supersession), and B3 (Mental Palace with boundary conditions, sleep consolidation, supersession, and lazy cold-store verification).",
+  "questions": [
+    {
+      "id": "F01",
+      "category": "factual",
+      "question": "In the PDMS microfluidic 'bacterial confiner' study of E. coli under continuous nutrient perfusion, what average growth-induced pressure (GIP) do proliferating bacteria generate after ~10 hours of confinement, and what is the nanochannel width that traps the 1 µm cells while allowing medium renewal?",
+      "ground_truth": "Proliferating E. coli generate an average growth-induced pressure (GIP) of ~300 kPa after ~10 hours of confined growth inside PDMS chambers connected to 400 nm-wide nanochannels.",
+      "required_facts": ["300 kPa", "10 h", "400 nm"],
+      "forbidden_traps": ["10 kPa", "1 MPa", "starvation-driven"],
+      "boundary_conditions": ["continuous nutrient perfusion", "PDMS microfluidic chamber"],
+      "source_ref": "Results: lines 135-160"
+    },
+    {
+      "id": "F02",
+      "category": "factual",
+      "question": "How much does single-cell area and cell length decrease in E. coli during mechanical confinement, and how does this compare to starvation-induced shortening in stationary phase on agar pads?",
+      "ground_truth": "Single-cell area drops 4-fold to a stable minimal area of ~0.5 µm² within 2 hours, primarily driven by a ~75% decrease in bacterial length. This shortening is stronger than starvation-induced stationary-phase shortening on agar pads.",
+      "required_facts": ["0.5 µm²", "4-fold", "75% decrease in length", "stronger than starvation/stationary phase"],
+      "forbidden_traps": ["identical to stationary phase", "caused by nutrient depletion"],
+      "boundary_conditions": ["mechanical confinement with nutrient perfusion"],
+      "source_ref": "Results: lines 323-333"
+    },
+    {
+      "id": "F03",
+      "category": "factual",
+      "question": "What novel physiological state is defined as 'Phase 3' of confined bacterial growth, and what term did the authors introduce for it?",
+      "ground_truth": "Phase 3 is termed the 'overpressurization' regime: a state where volumetric growth has ceased, cell division is nearly abolished, and protein synthesis is largely halted, yet growth-induced internal turgor pressure continues to increase steadily for hours due to persistent small-osmolyte/metabolite synthesis.",
+      "required_facts": ["overpressurization", "growth and division arrested", "protein synthesis halted", "pressure keeps increasing"],
+      "forbidden_traps": ["stationary phase", "pressure plateaus when protein synthesis stops"],
+      "boundary_conditions": ["continuous nutrient perfusion"],
+      "source_ref": "Abstract & Results: lines 34-37, 452-459"
+    },
+    {
+      "id": "F04",
+      "category": "factual",
+      "question": "In the 2026 confinement study, what happens to the diffusion of 40 nm genetically encoded multimeric nanoparticles (40 nm-GEMs) and to the karyoplasmic (N:C) ratio across the phases of confinement?",
+      "ground_truth": "The karyoplasmic (DNA-to-cell area, N:C) ratio increases by ~20% during Phases 1 and 2, while 40 nm-GEMs effective diffusion decreases slightly in Phase 1 and steeply in Phase 2, reaching ~0.015 µm²/s at the highest level of cytoplasmic crowding.",
+      "required_facts": ["20% increase in N:C ratio", "40 nm-GEMs diffusion decreases", "0.015 µm²/s"],
+      "forbidden_traps": ["diffusion increases", "DNA content drops"],
+      "boundary_conditions": ["Phases 1-3 of mechanical confinement"],
+      "source_ref": "Results & Fig. 3G: lines 408-427, 753-757"
+    },
+    {
+      "id": "C01",
+      "category": "causal_chain",
+      "question": "Explain the causal sequence by which mechanical confinement first causes E. coli rods to shorten via continued division, and subsequently causes division arrest in Phase 2.",
+      "ground_truth": "At confinement onset (Phase 1), stiff chamber walls rapidly arrest volumetric growth while protein synthesis persists briefly, raising cytoplasmic protein concentration (including divisome proteins like FtsZ) and triggering ~2 reductive division cycles (~30 min) without growth, shortening cells. Continued protein and DNA accumulation (Phase 2) produces severe cytoplasmic crowding that impairs diffusion and protein synthesis, physically arresting cell division.",
+      "required_facts": ["volumetric growth arrests first", "protein concentration rises (FtsZ/divisome)", "reductive division (~2 cycles)", "excessive cytoplasmic crowding arrests division"],
+      "forbidden_traps": ["SlmA nucleoid occlusion arrests division", "turgor pressure directly triggers division"],
+      "boundary_conditions": ["Phase 1 vs Phase 2 of mechanical confinement"],
+      "source_ref": "Results: lines 297-317, 428-452"
+    },
+    {
+      "id": "C02",
+      "category": "causal_chain",
+      "question": "Why does growth-induced pressure continue to increase linearly in Phase 3 (overpressurization) even though de novo protein synthesis has stalled?",
+      "ground_truth": "Because osmotic pressure is dominated by abundant small trapped osmolytes (metabolites such as glutamate and counterions) rather than proteins directly. Pre-existing cytoplasmic enzymes remain metabolically active in Phase 3 (confirmed by live-cell β-lactamase CCF2/AM cleavage) and keep converting perfused nutrients into trapped small osmolytes at a rate proportional to the constant protein pool, causing linear pressure build-up.",
+      "required_facts": ["small trapped osmolytes/metabolites", "pre-existing enzymes remain active", "rate proportional to constant protein pool -> linear rise"],
+      "forbidden_traps": ["de novo protein synthesis drives Phase 3 pressure", "pressure stops increasing when proteins stop"],
+      "boundary_conditions": ["continuous nutrient perfusion in Phase 3"],
+      "source_ref": "Results & Discussion: lines 725-817, 1085-1105"
+    },
+    {
+      "id": "C03",
+      "category": "causal_chain",
+      "question": "How did the authors rule out a direct causal role of turgor pressure itself in triggering the biphasic division response (initial burst followed by arrest)?",
+      "ground_truth": "They applied two successive hyperosmotic sorbitol shocks (0.5 M then 1 M) to unconfined cells, which reproduced the same biphasic division pattern (initial rise then sharp arrest) by increasing cytoplasmic crowding. Because hyperosmotic shock decreases turgor pressure whereas mechanical confinement increases it, their opposite effects on turgor rule out turgor pressure as the direct driver of division changes.",
+      "required_facts": ["successive hyperosmotic sorbitol shocks (0.5 M and 1 M)", "reproduced biphasic division via crowding", "opposite effects on turgor pressure"],
+      "forbidden_traps": ["turgor pressure directly drives division arrest"],
+      "boundary_conditions": ["comparison between hyperosmotic shock and mechanical confinement"],
+      "source_ref": "Results & Discussion: lines 432-445, 1070-1076"
+    },
+    {
+      "id": "C04",
+      "category": "causal_chain",
+      "question": "Trace the causal pathway linking mechanical confinement to cell shape survival in Phase 3, specifying which stress-response pathway is functionally required and how it acts.",
+      "ground_truth": "Confinement-induced overpressurization elevates internal turgor pressure and activates the Rcs phosphorelay envelope-stress pathway (sensed rapidly even below 10 kPa). Rcs-mediated transcriptional adaptation remodels and strengthens the cell envelope (primarily peptidoglycan and outer membrane organization, with a minor/partial contribution from colanic acid capsule), enabling bacteria to resist high turgor pressure and maintain rod shape.",
+      "required_facts": ["overpressurization elevates turgor", "Rcs phosphorelay activation", "envelope remodeling (peptidoglycan/outer membrane)", "maintains rod shape"],
+      "forbidden_traps": ["Cpx is the required pathway", "colanic acid capsule alone explains shape maintenance"],
+      "boundary_conditions": ["Phase 3 overpressurization"],
+      "source_ref": "Results & Discussion: lines 821-866, 912-915, 1123-1138"
+    },
+    {
+      "id": "B01",
+      "category": "boundary_condition",
+      "question": "Under what exact experimental condition does an E. coli ΔrcsB mutant exhibit severe morphological defects (inflated, amorphous L-form-like cells), and how does it behave outside that condition?",
+      "ground_truth": "The ΔrcsB mutant exhibits severe inflated/amorphous morphological defects ONLY in the overpressurization regime (late Phase 3 of mechanical confinement), especially at chamber edges near nanochannels where nutrient access and Rcs activation are highest. In the absence of mechanical confinement (or under nutrient limitation / shear stress alone), ΔrcsB maintains a normal rod shape.",
+      "required_facts": ["only in overpressurization / Phase 3 confinement", "normal rod shape without confinement", "most pronounced at chamber edges near nanochannels", "neither nutrient limitation nor shear alone reproduces it"],
+      "forbidden_traps": ["ΔrcsB is always deformed even unconfined", "defects happen in Phase 1 before pressure builds"],
+      "boundary_conditions": ["mechanical confinement Phase 3 vs unconfined", "edges vs center"],
+      "source_ref": "Results & Discussion: lines 838-850, 1125-1127, 1156-1163"
+    },
+    {
+      "id": "B02",
+      "category": "boundary_condition",
+      "question": "Is mechanical confinement by itself sufficient to drive steady growth-induced pressure build-up in Phase 3? What boundary condition is strictly required?",
+      "ground_truth": "No. Mechanical confinement alone is not sufficient: continuous, efficient nutrient perfusion of the chamber is strictly required to fuel persistent intracellular metabolite/osmolyte synthesis in Phase 3. Without nutrient perfusion, pressure build-up fails despite similar bacterial numbers.",
+      "required_facts": ["no, confinement alone is insufficient", "continuous nutrient perfusion is strictly required", "fuels osmolyte synthesis"],
+      "forbidden_traps": ["confinement alone causes overpressurization even under starvation"],
+      "boundary_conditions": ["nutrient perfusion present vs absent"],
+      "source_ref": "Results & Discussion: lines 160-161, 804-806, 1119-1122"
+    },
+    {
+      "id": "B03",
+      "category": "boundary_condition",
+      "question": "Compare the effects of mechanical confinement on the Cpx pathway, the RecA pathway, and the Rcs pathway: which are transcriptionally activated, and which actually cause severe shape defects when deleted?",
+      "ground_truth": "Both Rcs and Cpx envelope-stress pathways are transcriptionally activated upon confinement, whereas RecA (DNA damage response) is NOT activated. However, only deletion of rcsB produces severe shape defects under overpressurization; the cpxR deletion mutant retains classical rod-shaped morphology.",
+      "required_facts": ["Rcs activated and required (rcsB mutant has severe defects)", "Cpx activated but cpxR mutant stays rod-shaped", "RecA is not activated"],
+      "forbidden_traps": ["cpxR mutant shows severe shape defects", "RecA is activated due to high N:C ratio"],
+      "boundary_conditions": ["transcriptional activation vs functional requirement"],
+      "source_ref": "Results & Discussion: lines 828-853, 1131-1134"
+    },
+    {
+      "id": "B04",
+      "category": "boundary_condition",
+      "question": "Are the confinement-induced cell size changes permanent, and does the increased DNA-to-cell ratio (karyoplasmic ratio) cause DNA damage in E. coli as it does in mammalian epithelial monolayers?",
+      "ground_truth": "No. The morphological shortening is fully reversible upon pressure release, with E. coli recovering initial dimensions and division cycles within 1–2 hours. Unlike mammalian epithelial cells where elevated N:C ratio triggers DNA damage, E. coli exhibits high plasticity without activating RecA or suffering DNA damage.",
+      "required_facts": ["reversible upon pressure release within 1-2 h", "no DNA damage / RecA not activated", "contrasts with mammalian epithelial cells"],
+      "forbidden_traps": ["permanent irreversible damage", "causes SOS/DNA damage"],
+      "boundary_conditions": ["pressure release", "E. coli vs mammalian epithelium"],
+      "source_ref": "Results & Discussion: lines 305-307, 834-836, 1030-1035"
+    },
+    {
+      "id": "CF01",
+      "category": "counterfactual",
+      "question": "What happens to growth-induced pressure (GIP) if a sub-MIC concentration of the translation inhibitor spectinomycin is perfused into confined chambers at the entry into Phase 2?",
+      "ground_truth": "Spectinomycin strongly reduces de novo protein accumulation, yet growth-induced pressure still rises steadily over several hours to levels similar to untreated confined chambers—validating that pre-existing metabolically active enzymes producing osmolytes, not de novo protein synthesis, drive overpressurization.",
+      "required_facts": ["protein accumulation drops", "GIP still rises to levels similar to untreated controls", "proves pre-existing enzymes drive osmolyte production"],
+      "forbidden_traps": ["spectinomycin halts pressure build-up", "pressure drops immediately"],
+      "boundary_conditions": ["sub-MIC spectinomycin added at Phase 2 entry with nutrient perfusion"],
+      "source_ref": "Results: lines 805-815"
+    },
+    {
+      "id": "CF02",
+      "category": "counterfactual",
+      "question": "If you delete slmA (the nucleoid occlusion regulator) in E. coli subjected to mechanical confinement, does it rescue cell division in Phase 2 despite the 20% rise in karyoplasmic ratio?",
+      "ground_truth": "No. The reduction in division rate under mechanical confinement is NOT regulated by SlmA nucleoid occlusion; division arrest is driven physically by cytoplasmic crowding impairing protein diffusion and synthesis.",
+      "required_facts": ["No, SlmA does not regulate division arrest here", "arrest is physically driven by cytoplasmic crowding"],
+      "forbidden_traps": ["deleting slmA restores division", "nucleoid occlusion blocks division"],
+      "boundary_conditions": ["high karyoplasmic ratio under confinement"],
+      "source_ref": "Results: lines 446-452"
+    },
+    {
+      "id": "CF03",
+      "category": "counterfactual",
+      "question": "If you delete wcaJ (blocking colanic acid capsule synthesis) vs deleting rcsB in confined E. coli, do both produce the same severe L-form-like shape collapse in Phase 3?",
+      "ground_truth": "No. Deleting wcaJ yields only a subtle/mild morphological phenotype under pressure build-up, whereas deleting rcsB causes severe inflated, amorphous L-form-like cells. This shows colanic acid capsule plays only a partial role, while other Rcs-regulated envelope components (peptidoglycan and outer membrane organization) are the primary contributors.",
+      "required_facts": ["wcaJ has only subtle/mild phenotype", "rcsB has severe inflated/amorphous phenotype", "peptidoglycan and outer membrane are main Rcs targets"],
+      "forbidden_traps": ["wcaJ completely phenocopies rcsB", "capsule is the sole protective factor"],
+      "boundary_conditions": ["Phase 3 overpressurization"],
+      "source_ref": "Results & Discussion: lines 853-861, 1127-1131"
+    },
+    {
+      "id": "CF04",
+      "category": "counterfactual",
+      "question": "Does the overpressurization and RcsB-dependent shape maintenance phenotype hold in clinical pathogenic strains, specifically uropathogenic E. coli (UPEC UTI89), or is it an artifact of the K-12 MG1655 lab strain?",
+      "ground_truth": "It holds in the clinical uropathogenic E. coli strain UTI89: UTI89 generates high GIP, undergoes reversible rod shortening matching sizes seen in intracellular bacterial communities (IBCs) in vivo, fits the overpressurization model, and deleting rcsB in UTI89 likewise produces large, amorphous cells under confinement.",
+      "required_facts": ["holds in UPEC UTI89", "reversible shortening matching in vivo IBCs", "UTI89 rcsB mutant forms large amorphous cells"],
+      "forbidden_traps": ["artifact of K-12 only", "UTI89 does not require RcsB"],
+      "boundary_conditions": ["UPEC UTI89 in vitro confiner vs in vivo IBC comparison"],
+      "source_ref": "Results/Discussion: lines 919-947"
+    },
+    {
+      "id": "H01",
+      "category": "belief_revision",
+      "question": "Prior models of confined cell growth assumed that intracellular osmotic pressure is coupled directly to total protein content, predicting that pressure stops rising once crowding halts protein synthesis. How must that causal belief be revised given the 2026 E. coli data?",
+      "ground_truth": "The prior belief (pressure ∝ protein content) is superseded: instead of coupling osmolyte amount to protein amount, the rate of osmolyte accumulation (dN_osm/dt) is coupled to the active protein/enzyme pool. Thus, when protein count plateaus in Phase 3, osmolyte count and pressure rise linearly rather than stalling.",
+      "required_facts": ["supersedes pressure proportional to protein count", "rate of osmolyte synthesis is proportional to enzyme/protein count", "predicts linear pressure increase at constant protein"],
+      "forbidden_traps": ["prior protein-coupled model remains valid"],
+      "boundary_conditions": ["Phase 3 crowding + nutrient perfusion"],
+      "source_ref": "Results: lines 722-789"
+    },
+    {
+      "id": "H02",
+      "category": "belief_revision",
+      "question": "Historically, the bacterial cell wall (peptidoglycan) was viewed as the sole mechanical element bearing turgor stress. How do this study and Gram-negative envelope mechanics revise that view?",
+      "ground_truth": "That view was shaped largely by Gram-positive bacteria and is incomplete for Gram-negative bacteria like E. coli: the outer membrane, surface layers like the colanic acid capsule (partially), and active transcriptional remodeling via mechanosensory pathways (especially Rcs) are essential alongside peptidoglycan to bear elevated turgor stress under confinement.",
+      "required_facts": ["historical view came from Gram-positive bacteria", "Gram-negative outer membrane and active Rcs remodeling are essential", "capsule plays a partial role"],
+      "forbidden_traps": ["peptidoglycan alone bears all turgor in E. coli"],
+      "boundary_conditions": ["Gram-negative vs Gram-positive envelope architecture"],
+      "source_ref": "Introduction & Discussion: lines 85-96, 1127-1134, 1196-1204"
+    },
+    {
+      "id": "H03",
+      "category": "belief_revision",
+      "question": "If a preliminary hypothesis stated that 'cell shortening in dense bacterial chambers is simply stationary-phase starvation shrinkage', what three experimental facts from the study falsify that hypothesis?",
+      "ground_truth": "Three facts falsify it: (1) nutrients are continuously perfused through 400 nm nanochannels; (2) single-cell area drops further (to ~0.5 µm²) than stationary-phase bacteria on agar pads; and (3) unlike quiescent starved cells, confined bacteria actively generate ~300 kPa of increasing mechanical pressure and maintain active cytoplasmic enzymes.",
+      "required_facts": ["continuous nutrient perfusion", "stronger shortening than stationary phase on agar pads", "active force generation (~300 kPa) and enzyme activity unlike quiescent cells"],
+      "forbidden_traps": ["shortening is caused by nutrient depletion"],
+      "boundary_conditions": ["perfused confiner vs agar pad stationary phase"],
+      "source_ref": "Results & Discussion: lines 323-330, 984-987"
+    },
+    {
+      "id": "H04",
+      "category": "belief_revision",
+      "question": "Why are morphological defects in the ΔrcsB mutant concentrated at the edges of the microfluidic chamber near the nanochannels rather than uniformly in the center?",
+      "ground_truth": "Because of spatial mechanochemical heterogeneity: bacteria at the chamber edges facing the nanochannels have higher nutrient access (and potentially different local stress/shear), driving stronger metabolic/anabolic activity and highest Rcs regulon induction in wild-type cells; without RcsB, those edge cells experience greater turgor imbalance and lose shape stability first.",
+      "required_facts": ["spatial heterogeneity", "edges near nanochannels have higher nutrient access", "highest wild-type Rcs activation at edges", "greater envelope instability without RcsB"],
+      "forbidden_traps": ["defects are uniform across the chamber", "defects happen only at the center due to starvation"],
+      "boundary_conditions": ["chamber edges facing nanochannels vs chamber center"],
+      "source_ref": "Results & Discussion: lines 831-850, 1141-1160"
+    }
+  ]
+}

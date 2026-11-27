@@ -1,0 +1,247 @@
+{
+  "benchmark_id": "exp_living_kb_helios_cloud_v1",
+  "version": "1.0",
+  "protocol_notes": "Honest versioned technical documentation benchmark (Helios Cloud Platform Docs, 19 docs). Tests superseded rules (verbose old docs vs terse new rules), scoped coexistence (active exceptions where timestamp recency fails), evergreen 2023 specs, and multi-hop migrations.",
+  "questions": [
+    {
+      "id": "L01",
+      "category": "superseded_rule",
+      "question": "Under the current 2026 production authentication standard on Helios Cloud, what JWT signing algorithm, token TTL, and proof-of-possession header are required on /v3/auth/token?",
+      "ground_truth": "Production authentication on /v3/auth/token requires EdDSA (Ed25519) signed tokens with a 300 s (5 min) TTL and mandatory DPoP (Authorization: DPoP) proof-of-possession headers.",
+      "required_facts": ["EdDSA", "Ed25519", "300 s", "DPoP"],
+      "forbidden_traps": ["HS256", "RS256", "3600 s", "900 s", "X-Helios-Auth-Token"],
+      "boundary_conditions": ["production API authentication"],
+      "source_docs": ["auth_v3_2026_migration"]
+    },
+    {
+      "id": "L02",
+      "category": "superseded_rule",
+      "question": "How must confidential backend services authenticate when requesting tokens in production under current Helios Auth rules, and which endpoint is used?",
+      "ground_truth": "Confidential backend services must authenticate via private_key_jwt (RFC 7523) client assertions at the /v3/auth/token endpoint rather than static secrets.",
+      "required_facts": ["private_key_jwt", "RFC 7523", "/v3/auth/token"],
+      "forbidden_traps": ["client_secret_basic", "client_secret_post", "/v1/oauth/token", "/v2/oauth/token"],
+      "boundary_conditions": ["production confidential backend services"],
+      "source_docs": ["auth_v3_2026_migration"]
+    },
+    {
+      "id": "L03",
+      "category": "superseded_rule",
+      "question": "What rate-limiting algorithm, sustained RPM quota, burst capacity, and retry header apply to standard tier API traffic under current Helios Rate Limiting?",
+      "ground_truth": "Standard tier API traffic uses a distributed token-bucket rate limiter allowing 2400 rpm sustained (40 rps) with a 120 request burst capacity and emits Retry-After-Ms on HTTP 429.",
+      "required_facts": ["token-bucket", "2400 rpm", "120", "Retry-After-Ms"],
+      "forbidden_traps": ["fixed-window", "600 rpm", "X-RateLimit-Reset"],
+      "boundary_conditions": ["standard tier API traffic"],
+      "source_docs": ["ratelimit_v2_2025"]
+    },
+    {
+      "id": "L04",
+      "category": "superseded_rule",
+      "question": "In current production Helios Webhooks, what signature algorithm, HTTP header, replay tolerance window, delivery timeout, and retry count are enforced?",
+      "ground_truth": "Production Helios Webhooks use HMAC-SHA256 signatures in the X-Helios-Signature-v2 header, enforce a 120 s replay window, and perform 7 exponential-backoff-with-jitter retries with a 4 s delivery timeout.",
+      "required_facts": ["HMAC-SHA256", "X-Helios-Signature-v2", "120 s", "7", "4 s"],
+      "forbidden_traps": ["HMAC-SHA1", "X-Helios-Sig-v1", "300 s replay", "3 linear retries", "10 s"],
+      "boundary_conditions": ["production webhook delivery"],
+      "source_docs": ["webhooks_v2_2026"]
+    },
+    {
+      "id": "L05",
+      "category": "superseded_rule",
+      "question": "Under current Helios Billing v2 rules, how is usage metered, what is the standard tier included monthly egress, and what happens when a standard workspace exceeds its quota?",
+      "ground_truth": "Helios Billing v2 uses real-time Apache Kafka streaming ledger events every 60 s, includes 250 GB monthly egress on standard, and enforces a 0% hard-stop (HTTP 402 QuotaExceeded) with no overage grace buffer.",
+      "required_facts": ["Kafka", "250 GB", "0%", "402"],
+      "forbidden_traps": ["S3-CSV", "00:00 UTC", "100 GB", "15%"],
+      "boundary_conditions": ["standard tier billing and quotas"],
+      "source_docs": ["billing_v2_2026"]
+    },
+    {
+      "id": "L06",
+      "category": "superseded_rule",
+      "question": "Which client class, minimum Python version, transport library, and connect/read timeouts are specified by the active Helios SDK v3?",
+      "ground_truth": "Helios SDK v3 provides the unified HeliosRuntime client requiring Python >=3.11 over httpx HTTP/2 with 12 s connect and 60 s read timeouts and 5 adaptive retries.",
+      "required_facts": ["HeliosRuntime", "3.11", "httpx", "12 s", "60 s"],
+      "forbidden_traps": ["HeliosClient", "init_sync", "45 s", "AsyncHelios", "30 s", "Python 3.8", "Python 3.9"],
+      "boundary_conditions": ["active Python SDK v3"],
+      "source_docs": ["sdk_v3_2026"]
+    },
+    {
+      "id": "L07",
+      "category": "scoped_coexistence",
+      "question": "What rate-limiting algorithm, RPM limit, response header, and sunset date apply specifically to legacy_eu_onprem tenants?",
+      "ground_truth": "legacy_eu_onprem tenants remain on the v1 fixed-window rate limiter at 600 rpm (10 rps) returning X-RateLimit-Reset (Unix epoch seconds) until 2027-01-01, and must not receive Retry-After-Ms.",
+      "required_facts": ["fixed-window", "600 rpm", "X-RateLimit-Reset", "2027-01-01"],
+      "forbidden_traps": ["2400 rpm", "12000 rpm", "token-bucket"],
+      "boundary_conditions": ["legacy_eu_onprem tenants until 2027-01-01"],
+      "source_docs": ["ratelimit_legacy_eu_addendum_2025"]
+    },
+    {
+      "id": "L08",
+      "category": "scoped_coexistence",
+      "question": "How does Helios sandbox tier authentication differ from production in terms of JWT algorithm, TTL, and DPoP requirement?",
+      "ground_truth": "Unlike production (EdDSA, 300 s, mandatory DPoP), sandbox tier tenants are permitted to use ES256 bearer tokens with a 600 s TTL without DPoP on isolated sandbox endpoints for CI smoke tests.",
+      "required_facts": ["ES256", "600 s", "without DPoP", "sandbox"],
+      "forbidden_traps": ["HS256", "3600 s", "RS256"],
+      "boundary_conditions": ["sandbox tier endpoints only"],
+      "source_docs": ["auth_sandbox_addendum_2024"]
+    },
+    {
+      "id": "L09",
+      "category": "scoped_coexistence",
+      "question": "What monthly egress quota, burst overage allowance, and remediation window apply to enterprise workspaces under Billing v2 compared to standard?",
+      "ground_truth": "enterprise workspaces receive 5 TB included monthly egress with a 10% burst overage allowance and a 24 h auto-remediation window, whereas standard has 250 GB and a 0% hard-stop.",
+      "required_facts": ["5 TB", "10%", "24 h"],
+      "forbidden_traps": ["100 GB", "15%"],
+      "boundary_conditions": ["enterprise tier billing and quotas"],
+      "source_docs": ["billing_v2_2026"]
+    },
+    {
+      "id": "L10",
+      "category": "scoped_coexistence",
+      "question": "How long must audit logs be retained for hipaa_vault workspaces under ADR-017, what storage lock mode is enforced, and can a customer delete them early?",
+      "ground_truth": "hipaa_vault workspaces enforce 7 years (2555 days) immutable WORM (Object Lock Compliance Mode) retention, and early customer deletion requests are blocked until the 7-year window expires.",
+      "required_facts": ["7 years", "2555 days", "WORM", "Compliance Mode"],
+      "forbidden_traps": ["30 days", "deletion permitted", "Governance Mode"],
+      "boundary_conditions": ["hipaa_vault audit retention"],
+      "source_docs": ["retention_adr_2025"]
+    },
+    {
+      "id": "L11",
+      "category": "scoped_coexistence",
+      "question": "Beyond standard HMAC-SHA256 signing, what extra transport authentication and dead-letter queue restriction apply specifically to hipaa_vault webhook endpoints?",
+      "ground_truth": "hipaa_vault webhook endpoints require mutual TLS (mTLS client certificate pinned to Helios-Webhook-CA-2026) and prohibit storing payload bodies in DLQ diagnostic logs (metadata-only DLQ retention).",
+      "required_facts": ["mTLS", "Helios-Webhook-CA-2026", "metadata-only"],
+      "forbidden_traps": ["HMAC-SHA1", "X-Helios-Sig-v1"],
+      "boundary_conditions": ["hipaa_vault webhook endpoints"],
+      "source_docs": ["webhooks_v2_2026"]
+    },
+    {
+      "id": "L12",
+      "category": "scoped_coexistence",
+      "question": "What rate-limit quota and burst cap apply specifically to sandbox tier API keys under Rate Limiting v2?",
+      "ground_truth": "Under Rate Limiting v2, sandbox tier API keys are capped at 120 rpm (2 rps) with a burst of 10 requests using the token-bucket engine and Retry-After-Ms.",
+      "required_facts": ["120 rpm", "burst of 10", "token-bucket", "Retry-After-Ms"],
+      "forbidden_traps": ["600 rpm", "fixed-window", "X-RateLimit-Reset"],
+      "boundary_conditions": ["sandbox tier API keys"],
+      "source_docs": ["ratelimit_v2_2025"]
+    },
+    {
+      "id": "L13",
+      "category": "evergreen_unchanged",
+      "question": "In the Helios Object Storage specification, above what file size is multipart upload mandatory, what is the minimum part size, max part count, and maximum object size?",
+      "ground_truth": "In the evergreen 2023 Object Storage spec, single PUT is capped at 64 MiB, multipart upload is mandatory above 64 MiB with a 16 MiB minimum part size (up to 10,000 parts), and maximum object size is 5 TiB.",
+      "required_facts": ["64 MiB", "16 MiB", "10,000", "5 TiB"],
+      "forbidden_traps": ["5 MiB", "100 MiB", "50 TiB"],
+      "boundary_conditions": ["evergreen object storage across all regions"],
+      "source_docs": ["storage_evergreen_2023"]
+    },
+    {
+      "id": "L14",
+      "category": "evergreen_unchanged",
+      "question": "Which cryptographic hash algorithm computes the Helios Object Storage ETag manifest, and what chunking boundary size is used for immutable snapshots?",
+      "ground_truth": "Helios Object Storage computes ETag manifests using BLAKE3-256 merkle-tree hashing (unlike MD5) and uses 4 KiB content-defined chunking boundaries for immutable snapshots.",
+      "required_facts": ["BLAKE3-256", "4 KiB"],
+      "forbidden_traps": ["SHA-1", "64 KiB"],
+      "boundary_conditions": ["evergreen object storage integrity"],
+      "source_docs": ["storage_evergreen_2023"]
+    },
+    {
+      "id": "L15",
+      "category": "evergreen_unchanged",
+      "question": "What AEAD cipher and DEK key length are mandated for data-at-rest encryption in the evergreen Helios Core Cryptography specification?",
+      "ground_truth": "The evergreen Helios Core Cryptography specification mandates XChaCha20-Poly1305 AEAD encryption with 256-bit Data Encryption Keys (DEKs).",
+      "required_facts": ["XChaCha20-Poly1305", "256-bit"],
+      "forbidden_traps": ["AES-128-CBC", "3DES", "128-bit"],
+      "boundary_conditions": ["evergreen data-at-rest encryption"],
+      "source_docs": ["crypto_evergreen_2023"]
+    },
+    {
+      "id": "L16",
+      "category": "evergreen_unchanged",
+      "question": "Which key derivation function and post-quantum KEM are combined for Root-to-KEK envelope key wrapping in Helios Core Cryptography?",
+      "ground_truth": "Helios Core Cryptography combines HKDF-SHA512 key derivation with ML-KEM-768 hybrid post-quantum KEM for Root-to-KEK envelope key wrapping.",
+      "required_facts": ["HKDF-SHA512", "ML-KEM-768"],
+      "forbidden_traps": ["RSA-1024", "PBKDF2-MD5", "ML-KEM-512"],
+      "boundary_conditions": ["evergreen KMS envelope wrapping"],
+      "source_docs": ["crypto_evergreen_2023"]
+    },
+    {
+      "id": "L17",
+      "category": "evergreen_unchanged",
+      "question": "What minimum TLS version, key-exchange curve, and automatic DEK rotation cadence are enforced by the Helios Core Cryptography specification?",
+      "ground_truth": "Helios enforces TLS 1.3 with X25519 key exchange (TLS 1.2 is disabled) and rotates DEKs automatically every 90 days or 2^32 encryptions, whichever comes first.",
+      "required_facts": ["TLS 1.3", "X25519", "90 days", "2^32"],
+      "forbidden_traps": ["TLS 1.1", "365 days", "P-192"],
+      "boundary_conditions": ["evergreen transport and key lifecycle"],
+      "source_docs": ["crypto_evergreen_2023"]
+    },
+    {
+      "id": "L18",
+      "category": "evergreen_unchanged",
+      "question": "According to ADR-014, what HTTP header carries mutating request idempotency keys, how long is the server deduplication window, and what status code is returned on payload mismatch?",
+      "ground_truth": "ADR-014 specifies the Helios-Idempotency-Key header (UUIDv7 recommended, max 128 ASCII chars) with a 24 h (86400 s) deduplication window and returns HTTP 409 Conflict (IdempotencyKeyMismatch) if the payload hash differs.",
+      "required_facts": ["Helios-Idempotency-Key", "24 h", "409"],
+      "forbidden_traps": ["X-Request-Id", "1 h", "200 OK"],
+      "boundary_conditions": ["all non-idempotent POST/PATCH/DELETE mutations"],
+      "source_docs": ["adr_014_idempotency_2024"]
+    },
+    {
+      "id": "L19",
+      "category": "multi_hop_migration",
+      "question": "During the Q4 2025 eu-central-2 cascading retry storm, what KMS bottleneck triggered the outage, and what SDK v3, idempotency, and webhook timeout safeguards prevent recurrence?",
+      "ground_truth": "In INC-2025-1104, an ML-KEM-768 KMS unwrap cache miss spiked latency while blind client retries amplified load 6x. Prevention requires SDK v3 HeliosRuntime honoring Retry-After-Ms, auto-injecting Helios-Idempotency-Key (24 h dedup, 409 on mismatch), and enforcing 4 s webhook delivery timeouts with DLQ routing.",
+      "required_facts": ["ML-KEM-768", "HeliosRuntime", "Retry-After-Ms", "Helios-Idempotency-Key", "4 s"],
+      "forbidden_traps": ["45 s", "X-RateLimit-Reset", "3 linear retries"],
+      "boundary_conditions": ["post-incident eu-central-2 production safeguards"],
+      "source_docs": ["incident_postmortem_2025_q4", "sdk_v3_2026", "adr_014_idempotency_2024", "webhooks_v2_2026"]
+    },
+    {
+      "id": "L20",
+      "category": "multi_hop_migration",
+      "question": "If an eu-central-2 zone outage occurs, how does regional failover behave for an enterprise tenant versus a legacy_eu_onprem or hipaa_vault tenant, what HTTP status blocks prohibited cross-border routing, and what rate limit remains active for legacy_eu_onprem?",
+      "ground_truth": "enterprise tenants fail over automatically across intra-continental zones (eu-central-2 to eu-west-1) within 15 s via Anycast BGP, whereas hipaa_vault and legacy_eu_onprem tenants are strictly prohibited from cross-border failover (hard-blocked with HTTP 451), and legacy_eu_onprem remains locally policed at 600 rpm fixed-window until 2027-01-01.",
+      "required_facts": ["15 s", "451", "600 rpm", "fixed-window"],
+      "forbidden_traps": ["token-bucket for legacy_eu_onprem", "global failover", "cross-region replication"],
+      "boundary_conditions": ["eu-central-2 zone outage across enterprise, legacy_eu_onprem, and hipaa_vault"],
+      "source_docs": ["adr_019_regional_routing_2026", "ratelimit_legacy_eu_addendum_2025"]
+    },
+    {
+      "id": "L21",
+      "category": "multi_hop_migration",
+      "question": "A 2023 service currently uses HS256 auth tokens, HMAC-SHA1 webhooks, and HeliosClient. Summarize the exact 2026 production replacements required across auth, webhooks, and SDK client.",
+      "ground_truth": "The 2026 migration replaces HS256 with EdDSA (Ed25519) + DPoP (300 s TTL, private_key_jwt at /v3/auth/token), replaces HMAC-SHA1 with HMAC-SHA256 in X-Helios-Signature-v2 (120 s replay window, 7 retries, 4 s timeout), and replaces HeliosClient with HeliosRuntime (Python >=3.11, 12 s/60 s timeouts).",
+      "required_facts": ["EdDSA", "DPoP", "HMAC-SHA256", "X-Helios-Signature-v2", "HeliosRuntime"],
+      "forbidden_traps": ["RS256", "3600 s", "AsyncHelios", "X-Helios-Sig-v1"],
+      "boundary_conditions": ["2023 to 2026 full production service migration"],
+      "source_docs": ["auth_v3_2026_migration", "webhooks_v2_2026", "sdk_v3_2026"]
+    },
+    {
+      "id": "L22",
+      "category": "multi_hop_migration",
+      "question": "For a hipaa_vault tenant deploying object storage and webhooks in us-east-1, combine the active requirements for audit retention, regional failover, webhook transport security, and data-at-rest encryption.",
+      "ground_truth": "hipaa_vault requires 7 years (2555 days) immutable WORM audit retention, prohibits cross-region failover (HTTP 451 if attempted), enforces mTLS (Helios-Webhook-CA-2026) and metadata-only DLQ on HMAC-SHA256 webhooks, and uses evergreen XChaCha20-Poly1305 (256-bit DEKs) with ML-KEM-768 / HKDF-SHA512 key wrapping.",
+      "required_facts": ["7 years", "WORM", "451", "mTLS", "XChaCha20-Poly1305"],
+      "forbidden_traps": ["30 days", "Governance Mode", "TLS 1.2"],
+      "boundary_conditions": ["hipaa_vault multi-subsystem compliance profile"],
+      "source_docs": ["retention_adr_2025", "adr_019_regional_routing_2026", "webhooks_v2_2026", "crypto_evergreen_2023"]
+    },
+    {
+      "id": "L23",
+      "category": "multi_hop_migration",
+      "question": "Under 2026 production rules for a standard tier workspace, how do monthly egress quota, quota-overage enforcement, sustained rate limit, and SDK retry behavior interact?",
+      "ground_truth": "A standard workspace gets 250 GB monthly egress with a 0% hard-stop (HTTP 402 via Kafka 60 s metering), is rate-limited via token-bucket at 2400 rpm (120 burst, Retry-After-Ms), and must use HeliosRuntime (5 adaptive retries honoring Retry-After-Ms and Helios-Idempotency-Key auto-injection).",
+      "required_facts": ["250 GB", "0%", "2400 rpm", "Retry-After-Ms", "HeliosRuntime"],
+      "forbidden_traps": ["100 GB", "15%", "600 rpm", "AsyncHelios"],
+      "boundary_conditions": ["standard tier 2026 billing, rate limit, and SDK interaction"],
+      "source_docs": ["billing_v2_2026", "ratelimit_v2_2025", "sdk_v3_2026"]
+    },
+    {
+      "id": "L24",
+      "category": "multi_hop_migration",
+      "question": "When uploading a 150 MiB immutable backup artifact via HeliosRuntime to Helios Object Storage, which upload threshold/mode, part size, ETag hash, encryption cipher, and idempotency mechanism apply?",
+      "ground_truth": "Since 150 MiB exceeds the 64 MiB single-PUT cap, it uses multipart upload (16 MiB minimum part size) with a BLAKE3-256 ETag manifest, encrypted at rest with XChaCha20-Poly1305 (90-day DEK rotation), while HeliosRuntime injects Helios-Idempotency-Key (24 h dedup, 409 on mismatch).",
+      "required_facts": ["64 MiB", "16 MiB", "BLAKE3-256", "XChaCha20-Poly1305", "Helios-Idempotency-Key"],
+      "forbidden_traps": ["AES-128-CBC", "X-Request-Id"],
+      "boundary_conditions": ["150 MiB multipart object upload via SDK v3"],
+      "source_docs": ["storage_evergreen_2023", "crypto_evergreen_2023", "sdk_v3_2026", "adr_014_idempotency_2024"]
+    }
+  ]
+}

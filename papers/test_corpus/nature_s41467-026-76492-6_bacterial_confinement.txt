@@ -1,0 +1,2482 @@
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Bacterial growth under conﬁnement requires
+transcriptional adaptation to resist turgor
+pressure build-up
+Received: 5 May 2026
+
+1,4,7
+
+,
+
+&
+
+Check for updates
+
+1234567890():,;
+
+1234567890():,;
+
+Accepted: 21 July 2026
+
+Laure Le Blanc 1,2,5, Baptiste Alric2,7, Romain Rollin 3,7, Laura Xénard
+Merisa Avdovic1, Sylvie Goussard1, Laurent Mazenq2, Matthieu Piel 3,
+Jean-Yves Tinevez 4, Morgan Delarue 2,8 , Guillaume Duménil 1,8
+Daria Bonazzi 1,6,8
+
+Bacterial proliferation in conﬁned spaces occurs in bioﬁlms, intracellular
+compartments, or infection sites, generating mechanical constraints. We
+investigated how growth-induced mechanical pressure affects bacterial physiology using a microﬂuidic device ensuring nutrient access. We found that
+proliferating Escherichia coli cells generate forces in the hundreds of kPa range
+decoupling growth and division, producing shorter bacteria. Increased cytoplasmic protein concentrations and crowding induce division arrest and
+decreased protein synthesis. In contrast, growth-induced pressure keeps
+increasing during conﬁnement. Theoretical modeling predicts this novel
+regime of steady pressure increase, termed overpressurization, driven by
+persistent metabolite synthesis. Under conﬁnement, the Rcs pathway is activated, and rcs mutants display abnormal shapes only in the overpressurized
+state. Therefore, transcriptional adaptation is required to resist pressure buildup. A uropathogenic strain displayed the same conﬁned growth phenotypes in
+vitro, highlighting the potential relevance of these pressurized regimes during
+infection.
+
+Mechanical forces shape the development and condition of all forms
+of life. Animal cells probe and apply forces on their environment, and
+their capacity to respond to mechanical signals, called mechanosensing, regulates diverse processes, such as growth, motility, state of
+differentiation, and behavior within tissues1. Dysregulation of conserved mechanotransduction pathways is involved in the emergence
+of diseases impacting tissue development and homeostasis, such as
+cancer2,3. Despite a major focus of the mechanobiology ﬁeld on
+eukaryotic organisms, mechanical sensing and adaptation to forces are
+also essential for microbes, especially among bacteria colonizing
+diverse ecological niches4. Recent technological advances in live
+
+imaging and microfabrication have opened the path to the investigation of how single bacterial cells respond to mechanical cues5.
+Importantly, force sensing was proposed to contribute to infection by
+inducing speciﬁc mechanical morphotypes with enhanced tolerance
+and invasiveness6,7.
+Despite these recent advances, how forces experienced by bacteria in their natural environment inﬂuence their physiology, morphology, and growth remains poorly understood, especially in the
+context of disease progression during infection6–9. Bacteria form dense
+multicellular communities in a wide range of conditions, such as during bioﬁlm formation within a self-secreted polymeric matrix10. The
+
+1
+
+Institut Pasteur, Université Paris Cité, INSERM U1225, Paris, France. 2LAAS-CNRS, Université de Toulouse, CNRS, Toulouse, France. 3Institut Pierre Gilles de
+Gennes, Institut Curie, CNRS, Paris, France. 4Image Analysis Hub, Institut Pasteur, Université Paris Cité, Paris, France. . 5Present address: School of Life
+Sciences, École Polytechnique Fédérale de Lausanne (EPFL), Lausanne, Switzerland. 6Present address: Institut Jacques Monod, CNRS, Université Paris Cité,
+INSERM ERL1340, Paris, France. 7These authors contributed equally: Baptiste Alric, Romain Rollin, Laura Xénard. 8These authors jointly supervised this work
+e-mail: mdelarue@laas.fr; guillaume.dumenil@pasteur.fr; daria.bonazzi@inserm.fr
+Morgan Delarue, Guillaume Duménil, Daria Bonazzi.
+
+Nature Communications | (2026)17:10434
+
+1
+
+Article
+combination of bacterial cell proliferation, cell-cell cohesion, and
+adhesion on a substrate induces the build-up of internal stress, suggesting that this might be a key general feature of bioﬁlm growth9. The
+geometry of the microenvironment can also impose external constraints on growing bacterial cells11–15. More generally, bacterial growth
+in a limited space leads to the formation of dense, conﬁned colonies,
+leading to compressive forces. In eukaryotes, cells proliferating in a
+limited space generate pressures ranging from the kPa range for animal cells and up to the hundreds of kPa range in the case of yeast16–18.
+These self-induced compressive forces affect the regulation of key
+cellular processes, from cell growth and division to differentiation and
+stress tolerance19–21. However, the magnitude of growth-induced
+pressure for bacterial colonies and its impact on bacterial physiology
+at the single-cell scale remain elusive11,22.
+Historically, the bacterial cell wall was considered the sole element responsible for bearing the mechanical stress produced by turgor pressure and maintaining cellular shape, a perspective shaped
+largely by work in Gram-positive bacteria. It is now clear, however, that
+the architecture and mechanics of the bacterial cell envelope vary
+widely across bacterial species23. In Gram-negative bacteria, the outer
+membrane is increasingly recognized as an important mechanical
+element24, and additional surface layers such as the capsule can also
+play a role in maintaining envelope integrity25. To this aim, bacteria rely
+on the activation of stress-response pathways to trigger transcriptional
+changes that strengthen surface structures, modulate cell wall synthesis, and maintain envelope integrity26. Among them, the Cpx system
+and more recently the Rcs (Regulator of Capsule Synthesis) phosphorelay system have been shown to respond to mechanical perturbations of the cell envelope5,26–28. Understanding which components
+are required in bacteria for mechanosensing and adaptation to conﬁned growth might reveal novel mechanisms of adaptation to stress
+and speciﬁc molecular targets to ﬁght bacterial infections.
+Indeed, the potential impact of spatial conﬁnement and the consequent generation of growth-induced mechanical pressure is particularly relevant for the infectious context, where bacteria grow within
+the host tissue and potentially experience increasing mechanical
+constraints as their number expands. For example, uropathogenic
+Escherichia coli (E. coli) invade cells of the urothelium, forming dense
+intracellular bacterial communities (IBCs)29,30. These colonies can grow
+until the infected cell bursts and releases bacteria that can infect
+neighboring cells31,32. Another example of pathogenic bacteria facing
+conﬁnement during host invasion is Neisseria meningitidis growing and
+ultimately occluding the lumen of blood vessels8. Staphylococcus
+aureus can also form very tight colonies of deformed bacterial cells in
+canaliculi of cortical bone. This leads to chronic osteomyelitis cases, a
+major challenge in orthopedics33. Bacteria growing in a physically
+limited environment thus occur in many infectious diseases, however
+further studies are required to dissect the functional impact of this
+process in disease pathogenesis.
+Here, we combined in vitro experiments with theoretical modeling to unveil how bacteria respond and adapt to spatial conﬁnement.
+We developed a microﬂuidic setup, the bacterial conﬁner, to conﬁne E.
+coli in a controlled mechano-chemical environment while allowing livecell microscopic observation at subcellular resolution. We found that
+mechanical conﬁnement induces profound changes in bacterial physiology. Growth under conﬁnement increases intracellular crowding
+and turgor pressure. These modiﬁcations in cell physical properties
+inﬂuence growth and division in a way that impacts bacterial morphology and are driven by changes in the bacterial transcriptional
+proﬁle upon conﬁnement. Speciﬁcally, the Rcs pathway leads to cell
+envelope remodeling essential to counterbalance high levels of turgor
+pressure and ensure bacterial shape maintenance. Importantly, uropathogenic E. coli displays similar shape changes in the microﬂuidic
+conﬁning device, resembling those observed during IBC formation in
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+urinary tract infection31,32. Overall, our work integrates quantitative
+measurements of bacterial physiology and force dynamics with theoretical modeling to provide a biophysical and mechanistic elucidation
+of bacterial growth in conﬁned spaces for commensal and pathogenic
+strains.
+
+Results
+Bacterial proliferation under conﬁnement generates growthinduced pressure
+To investigate how bacteria adapt to mechanical conﬁnement during
+proliferation in a limited space, we developed a PDMS-based microﬂuidic chip in which bacteria grow inside chambers connected to
+400 nm-wide nanochannels that prevent bacterial passage (Fig. 1A and
+Supplementary Fig. 1A, B). The bacterial conﬁner was designed based
+on previous work on yeast and mammalian cells and scaled down to
+dimensions adapted to trap 1 µm-wide cells16–18. This setup allowed
+constant medium renewal while trapping bacteria inside multiple
+chambers connected in parallel (Supplementary Fig. 1C, D and Supplementary Video 1). In the bacterial conﬁner, bacteria proliferated,
+ﬁlled the 2D chamber ﬂoor (i.e., reached conﬂuency) within ~5 h, and
+ultimately became densely packed, i.e., conﬁned (Fig. 1B). Bacterial
+death during extended periods of conﬁnement was rare (Supplementary Fig. 1E). We asked whether bacterial proliferation upon conﬁnement led to the generation of compressive forces by measuring PDMS
+chamber deformation16. Semi-automatic tracking of the chamber
+contour showed that as soon as bacteria reached conﬂuency, they
+pushed against the walls, leading to chamber deformation in the three
+dimensions (i.e., on the sides and top) and physical conﬁnement
+(Fig. 1C, Supplementary Fig. 1F, G, and Supplementary Video 2). By
+contrast, in 5% of the cases, bacteria progressively exited the chambers
+when close to conﬂuency without deforming the chambers (Fig. 1C).
+These cases were used as internal controls in all experiments to
+characterize how bacteria behaved in the absence of conﬁnement.
+For quantiﬁcation purposes, forces generated by bacteria were
+determined by calibrating PDMS deformability, and single curves
+were aligned by deﬁning time 0 as the time frame that preceded the
+generation of measurable pressure against the walls, i.e., at conﬁnement onset (Supplementary Fig. 1G–I). We found that bacteria
+generated growth-induced pressure (GIP) averaging 300 kPa after
+about 10 h of conﬁned growth (Fig. 1D and Supplementary Fig. 1I).
+Pressure build-up was strictly dependent on efﬁcient perfusion of the
+chamber despite minor changes in bacterial numbers (Supplementary Fig. 1J–L). 3D super-resolution imaging of E. coli K12 strain
+MG1655 with the inner membrane ﬂuorescently labeled via a ZipATMmCherry fusion34 showed conﬁnement did not induce any vertical
+cell orientation in these conditions (Supplementary Fig. 2A). Thus,
+2D single-cell segmentation based on the inner membrane ﬂuorescent marker was used to measure bacterial features and numbers
+in the 2D focal plane at the bottom of the chamber, the latter serving
+as a proxy for the number of bacteria in the chamber (Supplementary
+Fig. 2B–D). We found that the number of bacteria continued to
+increase exponentially for 1.5 h after conﬂuency, which correlated
+with a progressive increase in growth-induced pressure (Fig. 1D). This
+was followed by a slowdown in bacterial proliferation, accompanied
+by a linear increase in growth-induced pressure until up to 10 h postconﬁnement. Thus, the bacterial conﬁner allowed dynamic subcellular observation of bacterial proliferation in a constrained
+space11–13, while allowing efﬁcient medium renewal and simultaneous
+pressure measurements. Using this device, we showed that bacterial
+proliferation upon conﬁnement is sufﬁcient to generate large compressive forces in the presence of nutrient perfusion. This further
+raised the question of how bacteria generate these forces and whether they adapt to mechanical conﬁnement.
+
+2
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+A.
+
+B.
+30µm
+
+No confinement
+
+Confluency
+
+05:00
+
+00:00
+E. coli
+20µm
+
+1µm
+
+y
+
+400nm
+
+x
+
+2.5µm
+z
+
+400nm
+
+x
+
+D.
+
+Before
+confinement
+
+GIP
+400
+300
+
+t
+
+GIP (kPa)
+
+Confinement
+
+x
+
+600
+500
+400
+
+200
+
+300
+200
+
+100
+
+Data
+
+100
+
+Exp. fit
+
+0
+
+Number of bacteria
+
+No confinement
+
+Confinement
+
+Confluency
+
+C.
+
+Chamber edges
+
+Confinement
+
+15:00
+
+Escherichia coli
+
+Flow
+
+0
+0
+
+5
+
+10
+
+Time (hours)
+Fig. 1 | Bacterial proliferation under conﬁnement generates growth-induced
+pressure. A Schematics of the bacterial conﬁner in top (xy) and side (xz) views.
+Growth medium is continuously renewed via ﬂow through nanochannels (red
+arrows) (Supplementary Video 1). B Timelapse brightﬁeld images of bacterial
+proliferation in the bacterial conﬁner in the absence of conﬁnement (t = 0 h, left), at
+conﬂuency (t = 5 h, middle), and upon conﬁnement (t = 15 h, right). Time is indicated
+as hh:mm. C Schematics of chamber deformation during conﬁnement, with an inset
+illustrating the measurement region. Below are kymographs of chamber edges for a
+control chamber (top), where conﬂuent bacteria proliferated without deforming
+the walls, and a conﬁned chamber (bottom), where bacterial proliferation induces
+
+wall deformation along the x-axis. Segmented chamber edges are represented in
+colors (Supplementary Video 2). Insets highlight the chamber deformation proﬁle
+corresponding to the dashed white square regions. D Growth-induced pressure
+(GIP, in kPa) and number of bacteria in the 2D focal plane of observation as a
+function of time (nchambers = 13, N = 3). The phases before conﬁnement, at conﬂuency, and upon conﬁnement, shown in (B) are highlighted. Time 0 corresponds
+to the time that precedes GIP build-up. Data points correspond to mean values ±
+standard deviations. The number of bacteria follows an exponential growth curve
+until 1.5 h (red dashed line). Scale bars: 5 µm, scale bars insets: 1 µm.
+
+Growth-induced pressure leads to rod cell shortening due to
+uncoupling between bacterial growth and division
+
+for a period of about 30 min (Fig. 2F). In other words, bacteria continued dividing for about 2 cell cycles while their growth was almost
+completely arrested, leading to cell shortening (Fig. 2E, F and Supplementary Fig. 3D). The division rate then decreased during the following 90 min, reaching a state where bacteria dramatically decreased
+their growth and division. Of note, while this trend was consistent
+across the chamber, spatial heterogeneities were observed between
+bacteria at the center and those at the edge facing the nanochannels
+(Supplementary Fig. 3F, G). In addition, these morphological changes
+were reversible upon pressure release, with bacteria recovering initial
+dimensions within 1–2 h (Supplementary Fig. 3H, I). Together, these
+data show that in E. coli, growth-induced pressure initially caused a
+diminution in bacterial cell size through the persistence of division, as
+previously reported for mammalian epithelial cells in a conﬂuent
+monolayer19,36. Our results identiﬁed 3 phases that followed growthinduced pressure build-up, deﬁned as the onset of conﬁnement
+(Fig. 2G): (1) bacterial growth declined rapidly while division persisted,
+causing a reduction in cell length; (2) division rate decreased, and
+ﬁnally (3) growth ceased, and division was nearly abolished while
+growth-induced pressure kept increasing, conﬁrming accessibility of
+nutrients in the chambers at these late stages. This raised the question
+of bacterial division in the absence of volumetric growth.
+
+To decipher how mechanical conﬁnement affects bacterial physiology,
+we characterized its impact on bacterial cell shape using the inner
+membrane marker described above (Fig. 2A top and Supplementary
+Video 3). By simultaneously monitoring growth-induced pressure and
+cell size, we found that the single cell area decreased upon conﬁnement (Fig. 2A bottom and Supplementary Video 3). Averaged bacterial
+area rapidly dropped at the onset of pressure build-up, reaching a
+stable minimal area of 0.5 µm2 2 h later, corresponding to a 4-fold
+decrease (Fig. 2B and Supplementary Fig. 3A, B). The size reduction
+was stronger than the starvation-induced shortening observed on agar
+pads and in mother machines14, suggesting that it differs from
+stationary-phase effects and is instead mediated by mechanical conﬁnement and pressure build-up (Fig. 2C). We hypothesized that it
+might be due to an uncoupling between growth and division. To test
+this, we quantiﬁed bacterial length and width over time (Supplementary Fig. 2D). We found that this morphological transition was mostly
+due to a 75% decrease in bacterial length (Fig. 2D and Supplementary
+Fig. 3C), supporting our hypothesis. To go further, we imaged bacterial
+proliferation at higher temporal resolution to reconstruct single-cell
+lineages in the 2D plane of observation35, quantiﬁed bacterial growth
+and division rates for each lineage, and averaged them across the
+entire cell population (Fig. 2E, F and Supplementary Figs. 2E, F, 3D, E).
+By using bacterial number as a readout for the onset of pressure buildup (Supplementary Fig. 2C), we found that while bacterial growth rate
+rapidly decreased at the onset of conﬁnement, division rate persisted
+
+Nature Communications | (2026)17:10434
+
+Cytoplasmic crowding increases during Phases 1 and 2 and is
+sufﬁcient to explain growth and division uncoupling
+We next explored the impact of conﬁnement on bacterial physiology
+at the subcellular scale, focusing on proteins and DNA. At the protein
+3
+
+Article
+
+level, we investigated the impact of pressure build-up using two
+ﬂuorescent reporters, one under the control of a constitutive promoter (PR-meGFP) to have a global readout of protein transcription
+and another with the promoter of the ftsZ gene, a key component of
+the division machinery (PftsZ-FtsZ-mNeonGreen37) (Fig. 3A, Supplementary Fig. 4A, B, and Supplementary Video 4). We found that in both
+cases, cytoplasmic mean ﬂuorescence intensities, proportional to
+protein concentration, increased in the ﬁrst two phases of conﬁnement (Fig. 3B and Supplementary Fig. 4C–E). By computing the protein
+production rate, deﬁned as the variation of the total ﬂuorescent
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+intensity at the scale of the chamber divided by the number of bacteria,
+we found that synthesis of both GFP and FtsZ declined at the onset of
+conﬁnement, ﬁnally reaching a stalled state in Phase 3 (Fig. 3C and
+Supplementary Fig. 4F). However, while the volumetric growth rate
+decreased rapidly upon conﬁnement onset, protein production was
+sustained for a longer time. This led to a non-speciﬁc increase in protein concentrations in the cytoplasm of conﬁned bacteria during
+Phases 1 and 2, as demonstrated by the global rise in ﬂuorescence
+intensities. Finally, protein production rate was largely halted, up to a
+level where degradation of an unstable protease-sensitive GFP became
+4
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Fig. 2 | Growth-induced pressure leads to rod cell shortening due to uncoupling
+between bacterial growth and division. A Timelapse confocal images of proliferating E. coli MG1655 bacteria ﬂuorescently labeled at the inner membrane in the
+bacterial conﬁner (top). Corresponding colormaps of single-cell area (bottom). The
+phases before conﬁnement (t = −2 h), at the time at which GIP builds up (t = 0 h), 1 h,
+and 6 h after GIP build-up are shown in a–d, respectively (Supplementary Video 3).
+Corresponding unconﬁned controls are shown in Supplementary Fig. 3A–D.
+B Quantiﬁcation of single-cell area over time (nbacteria > 47000, nchambers = 4, N = 2).
+Letters refer to the phases depicted in (A). Colored regions correspond to the
+Before and Late conﬁnement categories shown in (C). Black dashed line indicates
+t = 0 of conﬁnement onset. C Quantiﬁcation of single-cell area in the following
+conditions: exponential (nbacteria = 482, N = 3) and stationary phases (nbacteria = 410,
+N = 3) in agar pad, before (i.e., following bacterial loading in the chambers;
+nbacteria = 65, nchambers = 4, N = 2) and upon late conﬁnement (nbacteria = 1721,
+nchambers = 4, N = 2) in the bacterial conﬁner. Statistical signiﬁcance was assessed
+
+using an ordinary one-way ANOVA test. Experiments were repeated at least 3 times
+independently with consistent results; morphological analyses were performed on
+a representative dataset. D Quantiﬁcation of bacterial length and width normalized
+by their average value before conﬁnement (nbacteria > 47000, nchambers = 4, N = 2).
+Black dashed lines indicate t = 0 of conﬁnement onset. E Zoom-in of timelapse
+confocal images acquired at higher temporal resolution during proliferation of E.
+coli in the bacterial conﬁner. Sequential divisions are indicated by white arrowheads. Colormaps represent single-cell area (Supplementary Video 3). F Quantiﬁcation of single-cell growth and division rates over time. The gray shaded area
+indicates Phase 1, during which two complete division cycles occur in the absence
+of growth (nbacteria = 26728, ntracks > 800, nchambers = 2, N = 1). G Schematics of the
+conﬁnement-induced uncoupling between bacterial growth and division. Data
+points correspond to mean values ± standard deviations. Time is indicated as
+hh:mm. All scale bars: 5 µm.
+
+dominant over synthesis (Supplementary Fig. 4G–J and Supplementary Note 1).
+At the DNA level, we explored whether the initial persistence of
+bacterial division in the absence of growth could lead to higher DNA
+occupancy in the cytoplasm. For this, we used a HU-GFP fusion to
+measure the karyoplasmic or N:C ratio, deﬁned as the ratio between
+DNA and cell area38 (Supplementary Fig. 2D). We found that conﬁned
+bacteria exhibited a 20% increase in karyoplasmic ratio during the ﬁrst
+two phases of conﬁnement compared to control, non-conﬁned bacteria (Fig. 3D, E, Supplementary Fig. 4K, L, and Supplementary
+Video 4). This meant that pressure build-up induced the formation of
+small bacteria with a cytoplasm largely occupied by the nucleoid.
+Together, these observations on both proteins and DNA suggest that
+conﬁned bacteria display higher levels of cytoplasmic crowding, as
+previously shown in eukaryotes17.
+To directly evaluate cytoplasmic apparent viscosity, we expressed
+40 nm-wide genetically encoded multimeric nanoparticles (40 nmGEMs) that freely diffuse in the bacterial cytoplasm and tracked them39
+(Fig. 3F, Supplementary Fig. 4M, and Supplementary Video 4). In line
+with our previous results, we found that 40 nm-GEMs diffusion slightly
+decreased in the ﬁrst phase of conﬁnement and more steeply in the
+second phase (Fig. 3G), conﬁrming conﬁnement-induced crowding in
+bacteria. Collectively, these results demonstrate that, in the presence
+of nutrients, arrest of volumetric growth was associated with a highly
+crowded bacterial cytoplasm mediated by protein and DNA
+accumulation.
+We next hypothesized that the progressive increase in cytoplasmic density upon conﬁnement onset could ﬁrst lead to division
+induction, because of an increase in protein concentration, and then to
+division arrest because of excessive crowding. Previous studies suggest that the accumulation of proteins of the divisome is sufﬁcient to
+trigger bacterial division, both in steady-state conditions and upon
+hyperosmotic shock40,41. By tracking 40 nm-GEMs particles in bacterial
+cells subjected to a range of sorbitol concentrations, we conﬁrmed
+that hyperosmotic shock led to an increase in cytoplasmic crowding by
+the rapid increase in concentration of all proteins (Fig. 3H and Supplementary Fig. 4N). To mimic a progressive increase in crowding and
+inspired by a previous study41, we performed two successive hyperosmotic shocks at increasing sorbitol concentrations (0.5 M and 1 M)
+and monitored bacterial divisions (Fig. 3I). We observed that while
+bacteria often divided a few minutes after the ﬁrst shock, they rarely
+divided after the second shock (Fig. 3J, K). Thus, a progressive increase
+in osmotically-induced crowding reproduced the conﬁnementinduced change in bacterial division characterized by an increase in
+the fraction of dividing cells followed by a sharp decrease (Fig. 3K, L).
+These results suggested that, while an initial increase in protein concentration was sufﬁcient to trigger bacterial division, consistent with
+the role of the concentration of proteins of the divisome to drive
+division, a further increase in protein density rather inhibited bacterial
+
+division. Interestingly, despite high karyoplasmic ratios (Fig. 3D, E and
+Supplementary Fig. 4O, P), the reduction in division rate in mechanically conﬁned bacteria was not regulated by the nucleoid occlusion
+regulator SlmA42 (Supplementary Fig. 4Q–S). Therefore, these data
+support that cytoplasmic crowding regulates bacterial division upon
+conﬁnement through physical means, by increasing protein concentrations, and then preventing protein diffusion and/or protein
+synthesis as proposed in yeast17, ultimately leading to the formation of
+non-growing and non-dividing, highly crowded bacteria. In this state,
+conﬁned bacteria appear to have reached a quasi-frozen stalled state in
+terms of division and protein synthesis (Figs. 2F and 3C). Nevertheless,
+unexpectedly, we observed that the growth-induced pressure kept
+increasing steadily for hours after both protein synthesis and division
+rate had almost completely ceased (Fig. 1D). We propose to name this
+third phase of conﬁnement the overpressurization regime.
+
+Nature Communications | (2026)17:10434
+
+Theoretical modeling points to a central role for cell anabolism
+in the overpressurization regime
+To understand our surprising observation of steady pressure increase
+in conﬁned bacterial colonies with reduced protein synthesis, we built
+a minimal theoretical model of bacterial growth that leverages recent
+knowledge in mechano-osmotic regulation43–46 (Fig. 4A and Supplementary Note 2). We modeled conﬁning chambers with a rectangular
+shape that deformed elastically in 3D due to the mechanical pressure
+exerted by bacterial growth (Supplementary Fig. 5A–D). Average bacterial cell shape was approximated by cylinders (Fig. 4B). Bacterial cell
+volume was determined by the balance between the osmotic pressure
+and the mechanical pressure difference throughout the bacterial
+envelope47. This model recapitulates basic experimental observations.
+Initially, in the absence of conﬁnement, growth-driven accumulation of
+osmolytes increases cell volume to ensure size homeostasis. Once
+bacteria completely ﬁll the 3D space of the chamber, the intracellular
+osmotic pressure is balanced by the chamber walls (Supplementary
+Fig. 5A–D). Of note, 3D conﬂuency (i.e., Filling time) is delayed by
+30 min from 2D conﬂuency (i.e., Conﬂuency, as deﬁned in Fig. 1B).
+According to this model, in the conﬁned regime, and assuming
+homogeneous bacterial density and behavior (Supplementary Fig. 2A),
+growth-induced deformation of the PDMS chamber walls (3% of its
+initial size, Supplementary Note 2) provides a direct measurement of
+the quantity of trapped osmolytes inside bacteria. To note, because
+the chamber is sufﬁciently stiff, once conﬁnement is established and
+growth-induced pressure can be measured, further pressure increases
+are accommodated by only minimal volumetric expansion, leading to
+an increased concentration of osmolytes rather than continued cell
+inﬂation.
+The model also recapitulates observations at the protein level:
+because proteins are initially produced at a normal rate while cell
+volume increase is constrained by the chamber walls, protein concentration increases. In the model, we implemented bacterial divisions
+5
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+E. coli ZipATM-mCherry
+GFP
+
+A.
+
+B.
+
+00:30
+
+01:30
+
+C.
+
+PHASE 3
+
+Exp. fit ( = 33 min)
+
+Norm. rate (min-1 )
+Growth and
+GFP production
+
+PHASE 1
+
+3
+
+PHASE 2
+
+Morphological changes
+
+10 5
+MFI GFP (A.U./ m2)
+
+PHASE 2
+
+PHASE 1
+
+Before confinement
+
+-01:00
+
+2
+1
+
+1.0
+
+0.5
+
+0.0
+0
+
+1
+
+2
+
+3
+
+0
+-1
+
+1
+2
+3
+Time (hours)
+
+10
+
+-01:00
+
+1.0
+N:C ratio
+
+01:30
+
+0.8
+0.6
+0.4
+-3 -2 -1
+
+Before confinement
+
+0 1 2 3
+Time (hours)
+**
+** **** ****
+p=0.0012 p=0.0014 p<0.0001 p<0.0001
+
+G.
+
+PHASE 2
+
+0.5
+0.10
+
+0.05
+
+0.015
+0.00
+
++
+Hyperosmotic
+shock
+H 2O
+
+Shock 2
+
+Shock 1
+
+0
+
+J.
+Shock 2 Shock 1
+
+K.
+
+00:00
+
+01:00
+
+02:30
+
+05:00
+
+06:00
+
+07:30
+
+3
+2
+1
+d
+pa fore ASE ASE ASE
+Be
+PH
+PH
+PH
+
+L.
+
+Shock 1
+
+5 Time
+(min)
+
+0.2
+
+(n > 204)
+
+0.1
+
+0.0
+[-5,-2] [0,3] [5,8]
+Time (min)
+
+for a doubled protein content, as suggested by prior work40. This
+results in smaller cells, as observed experimentally in the ﬁrst conﬁnement phase. To account for the second phase, we incorporated the
+well-established notion that protein accumulation is accompanied by
+cytoplasmic crowding, leading to a decrease in protein production rate
+as observed experimentally in this work and reported by recent studies
+in yeast16,17. Prior models relating pressure directly to the protein
+
+Nature Communications | (2026)17:10434
+
+ar
+
+Fraction of dividing cells
+
+-
+
+Shock 2
+
+Fraction of dividing cells
+
+I.
+
+Crowding
+
+Crowding
+
+Ag
+
+H.
+
+10
+
+0.2
+
+PHASE 3
+
+E. coli ZipATM-mCherry
+GEM40 T-Sapphire
+
+F.
+
+E.
+
+PHASE 2
+
+DGEM40 (µm2/s)
+
+E. coli ZipATM-mCherry
+HU-GFP
+
+Before confinement
+
+PHASE 1
+PHASE 2
+
+D.
+
+0
+
+Time (hours)
+
+0.1
+
+0.0
+-1
+
+0
+1
+2
+3
+Time (hours)
+
+content would predict that once cytoplasmic crowding halts protein
+accumulation, growth-induced pressure should also stop increasing,
+which is not what we observed in the third phase of overpressurization.
+Here, we introduced a key novel feature in the theoretical framework that decouples growth in volume (i.e., intracellular trapped
+osmolytes accumulation) and in mass (i.e., protein accumulation)
+based on recent work44,48. This is made possible by the decoupling of
+6
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Fig. 3 | Cytoplasmic crowding increases during Phases 1 and 2 and is sufﬁcient
+to explain growth and division uncoupling. A Representative timelapse confocal
+images of proliferating E. coli MG1655 bacteria expressing cytoplasmic, constitutive
+GFP in the bacterial conﬁner (Supplementary Video 4). Corresponding unconﬁned
+control is shown in Supplementary Fig. 4B. B Temporal evolution of single-cell
+mean GFP intensity (nbacteria = 50661, nchambers = 4, N = 1) with respect to GIP buildup. C Quantiﬁcation of total GFP production rate normalized by its value at time 0
+of GIP build-up (dark green, nchambers = 4, N = 1) and corresponding exponential ﬁt
+(black, typical time τ = 33 min). Bacterial growth rate (gray) is computed on another
+dataset shown in Fig. 2D. D Representative images of E. coli bacteria ﬂuorescently
+labeled at the inner membrane (gray) and DNA (blue) proliferating in the conﬁner
+(Supplementary Video 4). Insets zoom in on DNA occupancy in the cytoplasm.
+Corresponding unconﬁned control is shown in Supplementary Fig. 4K. E Schematics illustrating the hypothesis of an increase in protein concentration (shift
+from light to dark green) and DNA occupancy (blue) upon conﬁnement and rod
+shortening (top). Temporal evolution of karyoplasmic ratio with respect to GIP
+build-up (bottom) (nbacteria = 26894, nchambers = 2, N = 1). F Representative images of
+E. coli bacteria expressing 40 nm-GEMs diffusive nanoparticles in their cytoplasm in
+the absence of conﬁnement (left) and in Phase 2 (right) (Supplementary Video 4).
+40 nm-GEMs trajectories are color-coded by trajectory duration (red: short; white:
+
+long ~2.5 s). Insets zoom into individual trajectories, with white arrowheads marking representative examples. Scale bars insets: 1 µm. G 40 nm-GEMs effective diffusion coefﬁcient in different conditions: in agar pad (ntracks = 1020, N = 2), before
+conﬁnement (ntracks = 1120, N = 3), Phase 1 (ntracks = 444, N = 3), Phase 2
+(ntracks = 1431, N = 3), and Phase 3 (ntracks = 2517, N = 3). The diffusion value of
+0.015 µm2/s corresponds to the higher level of crowding reached (red). Datasets are
+represented as violin plots with median values and interquartile range indicated.
+Statistical signiﬁcance was assessed using Kruskal-Wallis tests. H Schematics of a
+bacterium submitted to a hyperosmotic shock. I Schematics showing crowding
+increase after two successive hyperosmotic shocks (0.5 M then 1 M sorbitol, 5 min
+apart). J Representative timelapse images of E. coli ﬂuorescently labeled at the inner
+membrane submitted to hyperosmotic shocks. White arrowheads indicate division
+sites. Time is indicated as mm:ss. K Fraction of dividing cells in response to
+hyperosmotic shocks (per condition: nbacteria > 204, N = 4). L Fraction of dividing
+cells upon conﬁnement (nbacteria = 26728, ntracks > 800, nchambers = 2, N = 1). Note
+that the increase in dividing cells slightly precedes GIP build-up, likely because
+chamber deformation is measured at lower temporal resolution than bacterial
+division. Data points correspond to mean values ± standard deviations; Time is
+indicated as hh:mm; Scale bars: 5 µm, unless otherwise stated.
+
+two types of osmolytes (Fig. 4.B): (1) small osmolytes, i.e., metabolites
+and counterions, which dominate the intracellular trapped osmolytes
+due to their large numbers inside cells49; and (2) proteins, whose
+contribution is mostly steric as they have a minor direct contribution
+to intracellular osmotic pressure due to their low numbers. The complete model is based on a simple force balance complemented by three
+ingredients: (1) cell division depends on the doubling of protein
+number40; (2) protein accumulation depends on protein concentration
+with a saturation effect due to crowding17; (3) intracellular trapped
+osmolytes, responsible for the growth-induced pressure, are dominated by small biomolecules produced by proteins, with an accumulation rate that depends on the anabolic activity of cells (that we
+assume to be proportional to the total number of proteins in the cell
+for simplicity). This third ingredient is sufﬁcient to predict the overpressurization regime, because instead of coupling the amount of
+osmolytes, and thus the pressure, to the protein content, it couples the
+rate of increase in the amount of osmolytes to the protein content. As a
+consequence, cells with a constant number of proteins would then
+increase their pressure linearly, as we observed experimentally in the
+overpressurization regime. This is reminiscent of the linear volume
+increase in cell cycle-arrested yeast cells43, which was explained using
+the same model44. In conclusion, with these simple features, the model
+accounts for the three phases of conﬁnement.
+Since our model relies on a small number of explicit parameters
+that can be measured experimentally, we were able to test it quantitatively. We ﬁrst ﬁtted three parameters using experimental growthinduced pressure measurements and the number of bacteria measured at the bottom of the chamber (Fig. 4C, Supplementary Note 2).
+We then produced predictions without any adjustable parameter on
+the other independent datasets at our disposal, namely bacterial area,
+growth and division rates, and diffusion of 40 nm-GEMs particles
+(Fig. 4D–F and Supplementary Fig. 5E). Notably, in Phase 3, the growth
+rate is non-zero but reaches very small values that fall within the error
+bars and are therefore below the detection limit (Figs. 4F and 2E). The
+quantitative agreement between theoretical predictions and experimental measurements validated our model, allowing us to deﬁne the
+different regimes of conﬁned bacterial growth in physical terms
+(Fig. 4G–I and Supplementary Fig. 5F–J). Monitoring of metabolic
+activity with a live-cell ﬂuorescence-based β-lactamase activity assay
+provides experimental evidence that, in Phase 3 of conﬁnement,
+cytoplasmic enzymes remain functionally active, as predicted by the
+theoretical model (Fig. 4J, K and Supplementary Fig. 5K)50,51. This is in
+agreement with the strict requirement of nutrient perfusion for pressure build-up in Phase 3. A key prediction of the model is that inhibition of protein synthesis between Phases 1 and 2 should not
+
+signiﬁcantly affect the rise in growth-induced pressure (Supplementary Fig. 5F). To validate this, we perfused conﬁned chambers with a
+sub-MIC concentration of the translation-inhibitor spectinomycin at
+the entry in Phase 252 (Fig. 4L and Supplementary Fig. 5L, M). Conﬁned
+bacteria exhibited a marked reduction in protein accumulation, conﬁrming effective translation inhibition (Fig. 4M), while growth-induced
+pressure gradually rose over several hours to levels similar to
+untreated conditions (Fig. 4N). These experiments validate the model
+prediction that pressure increase is driven not by de novo protein
+synthesis, but by osmolyte production catalyzed by enzymes and preexisting metabolically active proteins. Based on these ﬁndings, we
+reasoned that, by decoupling growth and essential biological processes such as protein and osmolyte production, mechanical conﬁnement induces a unique bacterial state during which bacteria
+undergo an increase in their osmotic pressure in the absence of
+growth, a situation that can be referred to as overpressurization.
+
+Nature Communications | (2026)17:10434
+
+Rcs transcriptional response to mechanical conﬁnement is
+required for shape maintenance in the
+overpressurization regime
+By analogy to well-known mechanosensors in eukaryotes53, we hypothesized that transcriptional adaptation to elevated turgor pressure
+may rely on the bacterial envelope. We focused on the Rcs and Cpx
+pathways as they sense defects at the outer and inner membrane/
+peptidoglycan layer, respectively26,54,55. In addition, the mechanosensory ability of Rcs regulates the activation of the envelope stress
+response27,28. To assess the activation of the Rcs pathway upon conﬁnement, we used the PrcsA-GFP transcriptional reporter56. We found
+that the Rcs pathway was activated at the onset of conﬁnement as soon
+as the pressure built up in the chambers (Fig. 5A, B, Supplementary
+Fig. 6A–C, and Supplementary Video 5). Of note, although Rcs was
+activated throughout the chamber, its expression was more pronounced at the chamber edges near the nanochannels. Similarly, the
+Cpx envelope stress response was transcriptionally activated upon
+conﬁnement (Supplementary Fig. 6D–F and Supplementary Video 5),
+whereas the RecA pathway, induced upon DNA damage, was not
+(Supplementary Fig. 6G–I and Supplementary Video 5). To decipher
+the role of the Rcs pathway in bacterial adaptation to conﬁnement, we
+used a bacterial strain deﬁcient in the Rcs response regulator rcsB.
+Strikingly, we found that, while the rcsB mutant exhibited a normal rod
+shape in the absence of conﬁnement (Supplementary Fig. 6J), it lost its
+shape in the overpressurization regime and produced inﬂated cells at
+the later stages of conﬁnement (Fig. 5C, Supplementary Fig. 6K, and
+Supplementary Video 6), reaching unusually large cellular surface
+areas (Fig. 5D). The morphological changes in the rcsB mutant were
+7
+
+Article
+
+most striking in the areas of the chamber where transcription of the
+Rcs regulon was the highest in wild-type cells (Fig. 5B). By contrast, a
+mutant deﬁcient in the Cpx envelope stress response, cpxR, displayed
+only classical rod-shaped morphologies (Supplementary Fig. 6L and
+Supplementary Video 6). Synthesis of a colanic acid capsule played a
+partial role in shape maintenance as the mutant wcaJ displayed a subtle
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+morphological phenotype upon pressure build-up in the microﬂuidic
+device (Supplementary Fig. 6M–P and Supplementary Video 6).
+These ﬁndings demonstrated that the Rcs pathway plays a key role
+in maintaining cell shape during prolonged conﬁnement, potentially
+by remodeling the envelope to counteract elevated turgor pressure, as
+predicted by our theoretical model. We propose a simple mechanistic
+
+8
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Fig. 4 | Theoretical modeling points to a central role for cell anabolism in the
+overpressurization regime. A Schematics of the theoretical model for bacterial
+growth in a 3D rectangular space (Lxc = 20 µm, Lyc = 30 µm, Lzc = 2.6 µm, projected
+area Ac) (left), which deforms elastically due to GIP (right). B Bacteria are modeled
+as cylinders of width w and length l(t) enclosed in a shell δ modeling the cell
+envelope (left). Osmotic pressure arises from the production of osmolytes,
+including proteins and small osmolytes (i.e., metabolites and counterions), whose
+synthesis depends on proteins (white and black curved arrows, resp.) (right). Protein production rate (gP) depends on cytoplasmic crowding and deﬁnes bacterial
+growth (gA) and division rates (gD). C Bacterial growth upon conﬁnement is modeled from time t0, deﬁned by theoretical 2D conﬂuency (top). Theoretical t0 (called
+Filling time) is delayed of 30 min compared to the experimental one (written
+Conﬂuency) (Supplementary Fig. 5.A, B). This initial period is interpolated and
+shown as dotted lines. Experimental data (gray) and theoretical ﬁts (blue) of GIP
+(top) and 2D number of bacteria (bottom) were used to set adjustable parameters.
+D Theoretical prediction (red) and experimental curve (gray) of bacterial area over
+time under conﬁnement. E Theoretical prediction (red) and experimental curve
+(gray) of bacterial growth rate over time. F Theoretical prediction (red) and
+experimental curve (gray) of the bacterial division rate over time (Supplementary
+Note 2, Eq. 20). G Theoretical prediction of protein (gP, dark green) and osmolyte
+normalized production rates (gN, orange) over time. H Theoretical predictions of
+bacterial growth rate (magenta), division rate (light green), protein (dark green)
+
+and osmolyte normalized production rate (orange) over the ﬁrst 4 h post conﬁnement. I Schematics of Phases 1 and 3 illustrating the distinct effect of crowding
+on proteins and small osmolytes. In Phase 1, both are produced (white and black
+arrows, resp.) and freely diffuse in the cytoplasm (dotted green and orange arrows,
+resp.). In Phase 3, crowding impairs protein but not osmolyte synthesis, leading to
+overpressurization of the cytoplasm. J Schematics of the live cell enzymatic assay to
+assess metabolic activity (Methods). After entering the cell, CCF2/AM emits green
+ﬂuorescence via FRET from the excited coumarin donor to the ﬂuorescein acceptor
+(uncleaved state). Cells expressing β-lactamase convert CCF2/AM into CCF2, disrupting FRET and producing a blue ﬂuorescence signal, indicating active enzymatic
+conversion (cleaved state). K Temporal evolution of the coumarin mean ﬂuorescence intensity (MFI) over the entire chamber for bacteria expressing (blue) or not
+(gray) cutinase and β-lactamase, under constant perfusion of CCF2/AM
+(nchambers = 8, N = 2). The increase of the blue signal at late stages of conﬁnement
+indicates that cytoplasmic enzymes remain functionally active. Results were validated upon perfusion of CCF2/AM at the start of Phase 3 (Supplementary Fig. 5K).
+L Schematics of switch to medium supplemented with the translation-inhibitor
+antibiotic (Ab) spectinomycin at the entry of Phase 2. M Temporal evolution of GFP
+MFI per cell in conﬁned control chambers (black), and upon spectinomycin treatment (green). N GIP in conﬁned control chambers (black) and upon spectinomycin
+treatment (green) (nchambers = 7, N = 1). Data points correspond to mean values ±
+standard deviations.
+
+working model for conﬁned bacterial growth, leading to the overpressurization regime (Fig. 5E): at this stage, activation of the Rcs
+pathway is involved in cell shape maintenance by strengthening the
+cell envelope in order to resist the increasing pressure. This suggests
+that cells can survive the overpressurization regime only by strengthening their envelope.
+
+Discussion
+
+Validation of conﬁnement-induced phenotypes in a
+uropathogenic strain
+To explore the relevance of these results in the context of infection,
+we turned to a uropathogenic E. coli (UPEC) strain, UTI89, derived
+from a patient with a urinary tract infection (UTI)57. These bacteria
+invade the urothelium, leading to the formation of tightly packed
+intracellular bacterial communities (IBCs)29–31. Growth inside urothelial cells is accompanied by cell shape changes reminiscent of the
+observations with conﬁned E. coli K1231,32,58. Therefore, we hypothesized that UPEC might experience mechanical conﬁnement during
+infection.
+Experiments in the bacterial conﬁner showed that, similar to the
+K12 strain MG1655, UPEC built up large growth-induced pressure while
+undergoing major changes in cell size and shape (Fig. 6A–E). Cell shape
+changes were also reversible upon pressure release in the chambers
+(Supplementary Fig. 7A and Supplementary Video 7), echoing the
+morphological plasticity described during UTI upon cell exit31. By ﬁtting the experimental parameters, we found that the key model prediction holds true for UPEC too, suggesting that the overpressurization
+regime could be a general mechanism of bacterial adaptation to conﬁnement (Supplementary Fig. 7B–E). Strikingly, deletion of rcsB in
+UTI89 also resulted in large, amorphous cells in vitro (Fig. 6F, G). These
+results show that the phenotype of pressure build-up and transcriptional adaptation we characterized in the K12 model strain applies to
+the uropathogenic UTI89 strain.
+Thus, UPEC exhibits morphological changes similar to those
+observed in the MG1655 strain upon conﬁnement in our microﬂuidic
+chambers, consistent with the model’s predictions and matching the
+mean bacterial size reported in middle IBCs in vivo31. These results
+highlight the role of the overpressurization regime in adaptation to
+pressure build-up across bacterial strains. Finally, we found that the
+Rcs pathway is also involved in cell shape maintenance and bacterial
+ﬁtness in the pathogenic strain, enabling resistance to increasing
+pressure, with potential implications as a therapeutic target for urinary
+tract infections.
+
+Nature Communications | (2026)17:10434
+
+Using a novel microﬂuidic device adapted to the study of conﬁned
+growth of bacterial colonies in the presence of nutrient perfusion, we
+identiﬁed a regime of quasi-complete growth arrest, stalled division,
+and repressed protein synthesis during which turgor pressure steadily
+increased, reaching hundreds of kPa, that we named the overpressurization regime. We found that the Rcs pathway is activated in
+this regime and that this activation is required for mechanical adaptation to turgor pressure build-up for commensal and uropathogenic
+strains.
+During the different conﬁnement phases, bacteria steadily build
+up a large compressive pressure, ranging from a few tens of kPa up to
+300 kPa, in the range of values previously reported for turgor pressure
+in individual cells59–61, in conﬁned bacterial colonies11,62, and in bioﬁlm
+growth on adhesive substrates9. Conﬁnement of eukaryotic cells also
+generates growth-induced pressure, with magnitudes scaling with
+osmotic pressures exerted on the cell wall in the case of yeast and on
+the actin cortex in mammalian cells16,18,19. These results converge to
+support the idea that the main source of conﬁnement-induced
+mechanical stress produced by a multicellular colony is the osmotic
+pressure generated by single cells. The range of growth-induced
+pressure values generated by a conﬁned bacterial colony compares
+more to osmotic pressures generated by cells on ingested materials63,
+than to forces encountered in mammalian tissues, which are typically
+in the 1–10 kPa range64,65. We thus anticipate that it could have farreaching consequences for intracellular bacterial infections of host
+tissues.
+While in homeostatic conditions, bacterial growth and division
+were coupled to maintain a constant cell size, in the ﬁrst phase of
+conﬁned growth, the two were uncoupled, leading to major changes in
+cell volume. The limited space and stiff walls impose a sharp slowdown
+in bacterial growth. In the meantime, bacteria rapidly underwent
+multiple cycles of reductive divisions to ﬁnally arrest at a minimal cell
+size. This phase was highly reproducible across strains, despite some
+variability in the preceding phase, which sometimes showed a
+ﬁlamentation-like increase in cell length. Whether shear stress or
+quorum-sensing partially contributes to this response will be further
+addressed in future work. Rod shortening was reminiscent of
+stationary-phase cells; however, in this case, nutrients were constantly
+ﬂowing, and bacteria generated increasing forces, unlike quiescent
+cells14,66,67. While the impact of conﬁnement on growth rate appears
+general to all living systems explored so far16,68,69, its effects on the cell
+9
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Fig. 5 | Rcs transcriptional response to mechanical conﬁnement is required for
+shape maintenance in the overpressurization regime. A Representative timelapse images of proliferating E. coli labeled at the inner membrane (gray) and
+expressing the Rcs transcriptional reporter PrcsA-GFP (red) in the conﬁner. The
+spatial pattern of reporter intensity is illustrated by a yellow dotted line (Supplementary Video 5). Corresponding unconﬁned control is shown in Supplementary
+Fig. 6B. B Kymograph along the x-axis of PrcsA-GFP induction upon conﬁnement
+using a Fire color scale (top). Percentage of bacteria which activate the Rcs stress
+response respect to GIP build-up (bottom). Mean values ± standard deviations are
+represented (nbacteria = 35200, nchambers = 3, N = 1). C Representative timelapse
+images of proliferating E. coli rcsB mutant labeled at the inner membrane (gray) in
+the conﬁner (Supplementary Video 6). Insets highlight aberrant bacterial
+morphologies marked with a white arrowhead. Corresponding unconﬁned control
+is shown in Supplementary Fig. 6J. D Bacterial area in Phase 3 for the WT and rcsB
+strains at the center (blue) and at the edges (red) of the chamber. Center and Edges
+regions refer to the spatial pattern depicted in (A). Data points and means are
+
+represented (per condition: nbacteria ≥ 3928, nchambers ≥ 2, N = 1). Statistical signiﬁcance was assessed using ordinary one-way ANOVA tests. E Proposed model of
+E. coli growth upon conﬁnement: (i) In the absence of spatial limitation, cell
+growth, division, protein, and osmolyte synthesis are tightly coupled to maintain
+size homeostasis. When bacteria face a lack of space: (ii) In Phase 1, growth rapidly
+declines (purple), increasing protein concentrations (green) and triggering accelerated cell divisions (black). This leads to more but smaller cells. (iii) In Phase 2,
+protein accumulation and DNA occupancy (blue) strongly increase cytoplasmic
+crowding (dark red), halting protein synthesis and cell division, while pressure
+increases steadily. (iv) In Phase 3, protein synthesis stops yet pressure continues to
+increase. Our model attributes this to continuous accumulation of trapped
+osmolytes driven by protein activity. In these conditions, Rcs-mediated envelope
+remodeling (red) is required to maintain cell shape during overpressurization. (v) At
+the global scale, this increase in turgor pressure generates large GIP onto the
+microenvironment (orange). Time is indicated as hh:mm. All scale bars: 5 µm.
+
+division cycle are very diverse. Budding yeast maintains a constant cell
+volume under mechanical pressure by arresting division when growth
+slows down16. Epithelial cells, similar to our observations in bacteria,
+display an uncoupling between growth and division rate in dense
+monolayers, which also induces a global reduction of cell volume,
+
+reaching a minimal value deﬁned by genome size19,36. While the
+increase in karyoplasmic ratio is detrimental in the epithelium, leading
+to DNA damage, we showed that E. coli had an extreme plasticity to
+changes in DNA occupancy and rapidly returned to their normal size
+and division cycle upon pressure release without DNA damage36,70.
+
+Nature Communications | (2026)17:10434
+
+10
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Fig. 6 | Validation of conﬁnement-induced phenotypes in a uropathogenic
+strain. A Representative timelapse images of proliferating uropathogenic E. coli
+UTI89 ﬂuorescently labeled in the cytoplasm in the bacterial conﬁner (Supplementary Video 7). B GIP generated by the MG1655 (gray, data shown in Fig. 1D)
+(nchambers = 13, N = 3) and UTI89 (purple) (nchambers = 5, N = 2) strains over time.
+C Corresponding number of bacteria over time. In the case of UTI89, a representative dataset corresponding to (nchambers = 3, N = 2) was analyzed. D Temporal
+evolution of single-cell area for the UTI89 strain (nchambers = 3, N = 2). E Bacterial
+area upon late conﬁnement for the MG1655 (nbacteria = 695, nchamber = 1, N = 1) and
+UTI89 strains (nbacteria = 701, nchambers = 1, N = 1). Statistical signiﬁcance was
+assessed using an ordinary one-way ANOVA test. Experiments were repeated at
+
+least 3 times independently with consistent results; morphological analyses were
+performed on a representative dataset. F Representative timelapse images of
+proliferating UTI89 rcsB mutant ﬂuorescently labeled in the cytoplasm in the
+bacterial conﬁner. Insets zoom in on aberrant morphologies marked with a white
+arrowhead. G Bacterial area in Phase 3 for the WT and rcsB UTI89 strains at the
+center (blue) and at the edges (red) of the chamber. Data points and means are
+represented (per condition: nbacteria ≥ 2000, nchambers ≥ 2, N = 1). Statistical signiﬁcance was assessed using ordinary one-way ANOVA tests. Unless otherwise
+stated, data points correspond to mean values ± standard deviations. All scale
+bars: 5 µm.
+
+These results point to the remarkable adaptation of bacteria to growth
+under pressure, in the same line as previous studies11−13.
+We found that one key feature of bacterial conﬁnement at short
+timescales was an increase in intracellular molecular crowding,
+occurring primarily in Phases 1 and 2. Cytoplasmic crowding inﬂuences
+the activity of proteins and macromolecular complexes in all cells,
+including bacteria71,72. We showed that at early stages of conﬁnement,
+protein concentrations increased, and this process, reproduced by
+osmotic shocks, was sufﬁcient to induce an uncoupling between division and growth. This was explained by a general increase in protein
+concentration, including those involved in the divisome machinery,
+such as FtsZ. Since osmotic shock and mechanical conﬁnement have
+opposite effects on turgor pressure, this rules out a direct role of
+turgor pressure in division40,41,59. Later, an increase of DNA occupancy
+mediated transition of the cytoplasm to a state similar to the
+
+previously described “colloidal glassy” state upon ATP or nutrient
+depletion73, but in our case, triggered by a mechanical cue. Another
+layer of complexity arises from the distinct effects of osmotic shocks
+and mechanical conﬁnement on nucleoid occupancy, raising the
+question of how cytoplasmic properties converge to a similar effective
+crowding.
+An apparent paradox in our results concerned the increase in
+growth-induced pressure at late stages of conﬁnement (Phase 3) while
+protein production was already arrested, raising the question of the
+origin of this sustained increase in pressure. We show that while proteins cease to increase in concentration, enzymes remain active (i.e.,
+metabolism), leading to osmolyte accumulation and turgor increase,
+i.e., the overpressurization regime. This idea, supported by monitoring
+of enzymatic activity during bacterial conﬁnement and the minimal
+theoretical framework developed in this study for two distinct
+
+Nature Communications | (2026)17:10434
+
+11
+
+Article
+bacterial strains, points to the mechano-osmotic role of metabolism.
+Unlike proteins whose role in growth has been the focus of several
+studies in the past few years, the osmotic contribution of small
+membrane-impermeable osmolytes such as metabolites (i.e., glutamate among others) to cell volume is a new concept in the ﬁeld and an
+emerging mechanism for cell size control43–45,48. Further studies combining multiplexed omics with next-generation microﬂuidic chips that
+enable conﬁnement of large bacterial populations and cell retrieval at
+deﬁned stages will make it possible to identify the small metabolites
+involved (i.e., glutamate and/or others), determine how their synthesis
+is regulated by cytoplasmic crowding, and assess their impact on
+growth-induced pressure under conﬁnement74,75. The late saturation in
+growth-induced pressure (>10 h) is not directly explained by our
+model and could have a variety of causes, such as passive or active
+shutdown of anabolic activity, which is out of the scope of this study.
+Nevertheless, theoretical modeling provided a convincing mechanistic
+explanation for our observations and highlighted the importance of
+cell metabolism in producing a persistent pressure increase in conﬁned non-growing bacteria, consistent with recent models of turgor
+pressure regulation in exponentially-growing cells74. Future work will
+incorporate the complex dynamic coupling between cell division and
+protein synthesis throughout conﬁnement—when major shifts in bacterial metabolism and mechanics occur—to more accurately predict
+the overpressurization levels reached by bacteria at later stages.
+A major prediction of the theoretical model is that conﬁned
+bacteria, if they are constantly provided with nutrients and able to
+accumulate trapped osmolytes, will experience a massive internal
+turgor pressure increase while maintaining a proper morphology. We
+found that this activates stress responses, with a crucial role of the Rcs
+pathway in morphological robustness under mechanical
+conﬁnement26–28,54,76. Strikingly, in the absence of the rcsB-dependent
+transcriptional response, overpressurized (Phase 3) cells display large
+and heterogeneous shapes reminiscent of L-forms77,78. The mild phenotype observed in the capsule-deﬁcient mutant wcaJ is consistent
+with previous ﬁndings, suggesting a contribution of this structure to
+global cell mechanics28 (Supplementary Fig. 6M–P). The transcriptional regulation of other components of the bacterial envelope by the
+Rcs pathway, acting as a mechanosensory system, such as peptidoglycan and outer membrane organization, are likely the main contributors to cell shape maintenance in the overpressurization
+regime24,54,75,76,79. Interestingly, we found that the Cpx stress response
+was also transcriptionally activated during conﬁned growth, but the
+corresponding mutant did not display any major shape defect26,54.
+Activation of the Rcs pathway is therefore strongly correlated with
+bacterial adaptation to pressure increase during conﬁnement. Interestingly, its activation is very fast and takes place at low pressure,
+suggesting that even if bacteria build up large pressures in the 100 kPa
+range, they can respond to stresses below 10 kPa that are relevant in
+terms of mammalian physiology. Future work will focus on developing
+novel imaging approaches to better characterize bacterial cell envelope structure and mechanics, including capsule dynamics and cell wall
+remodeling during conﬁnement.
+An interesting aspect of this global transcriptional reprogramming that we did not investigate in detail is that the spatial pattern of
+activation is not homogeneous throughout the chambers and is speciﬁc to each stress response pathway. This could be due to a
+mechanochemical coupling, with bacteria at the edges of the chamber
+having more access to nutrients compared to bacteria at the center.
+Other factors could contribute to this heterogeneity, including local
+differences in compressive forces exerted on bacteria and in shear
+stress. We indeed observed signiﬁcant differences in division and
+growth rates for bacteria in these two locations, which ﬁnally resulted
+in a global growth arrest within the chamber (Supplementary Fig. 3F).
+These potential heterogeneities in nutrient access, metabolic activity,
+exposure to shear, and stress distribution might also explain the
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+morphological defects of rcsB mutant strains at the chamber edges,
+leading to cell shape instabilities once the bacterial envelope is not
+rigid enough to counterbalance the increase in turgor pressure.
+However, we emphasize that mechanical conﬁnement is strictly
+required to trigger Rcs activation and the associated abnormal
+morphologies in this mutant (Supplementary Fig. 6B, J). Neither
+nutrient limitation nor shear stress alone produced comparable phenotypes. Further studies with our conﬁnement device, for instance, by
+using static conﬁnement chambers or varying ﬂow rates, as well as by
+tuning chamber dimensions and geometry, will allow a deeper
+understanding of the complex interplay between different stress
+responses and how integration of mechanical signals coordinates
+multicellular growth and cell fate speciﬁcation in bacterial bioﬁlms, as
+recently shown during organogenesis20. It might also reveal other
+pathways required for bacterial survival during conﬁned growth. In
+this work, we show that under conditions such as physical conﬁnement, where cell volume expansion is constrained, and nucleoid
+occupancy is increased, turgor pressure can promote intracellular
+crowding and a glassy cytoplasmic state that slows diffusion, potentially impacting signaling dynamics (Fig. 3F, G)73. It may also enhance
+efﬂux pump activity and strengthen envelope barriers (Fig. 5A, B),
+collectively reducing antibiotic susceptibility and improving survival
+under stress75. Although a complete characterization is outside the
+scope of this study, our results indicate broader physiological consequences of overpressurization and provide a basis for future
+research.
+Importantly, uropathogenic E. coli also underwent rod shortening during conﬁned growth, a feature previously described during
+bladder infection29,31. The agreement between bacterial cell dimensions observed in the conﬁner and inside IBCs in vivo, as reported in
+previous studies31, strongly suggests that these bacteria are experiencing mechanical conﬁnement and need to resist the osmotic
+pressure exerted by the host cell (estimated to be about 300 kPa for
+a typical trapped osmolyte concentration of 120 mM), especially if
+they are inside endocytic compartments63. Therefore, bacterial conﬁnement during infection and speciﬁc adaptation mechanisms to
+this mechanical environment might contribute to disease progression. It remains to be elucidated how cell shape change, modulated
+by the mechanochemical environment, regulates escape from the
+intracellular compartment and lower antibiotic susceptibility32,80–82.
+We anticipate that conﬁnement-induced physiological adaptation
+might be critical for bacterial survival through repeated cycles of
+pressure build-up and release during IBC growth and dispersal32.
+Future studies will determine whether conﬁnement might act as an
+environmental cue inﬂuencing virulence, potentially increasing bacterial survival during antibiotic treatment, and whether this is
+dependent on Rcs pathway activation83. More generally, we anticipate that our experimental approach and physical model might help
+to decipher bacterial virulence mechanisms associated with
+mechanical constraints.
+To summarize, we showed that bacterial responses to mechanical
+conﬁnement are largely determined by cell envelope architecture and
+growth rate. Gram-negative bacteria, such as E. coli, partially deform,
+distributing stress via the outer membrane; Gram-positives will likely
+resist deformation through thick peptidoglycan and controlled
+remodeling; and mycobacteria may deform minimally, adapting via
+polar growth and stress-response activation. These mechanical stresses trigger envelope-stress pathways such as Rcs and Cpx, which
+strengthen and remodel the envelope, potentially enhancing antibiotic
+tolerance. Based on these ﬁndings, we anticipate that slow-growing
+species like mycobacteria may be particularly protected under conﬁnement, thanks to gradual stress responses that preserve envelope
+integrity and enhance tolerance.
+In conclusion, this work uncovers novel molecular and physical
+mechanisms responsible for bacterial adaptation to mechanical
+12
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+constraints with important implications for bacterial evolution, antibiotic resistance, and bacterial infections. Future studies on bacterial
+adaptation to conﬁnement will provide new insights into these
+mechanisms across diverse species.
+
+Methods
+Bacterial strains
+The bacterial strains, plasmids, and primers used in this study are
+described in Tables 1–3, respectively. Genetically modiﬁed E. coli
+strains were derivatives of the following E. coli strains: the K-12 MG1655,
+TB28, BW27783 strains, one from the XL1-Blue background and the
+uropathogenic cystitis isolate UTI89 strain57. Bacteria were grown in
+liquid or solid Luria-Bertani medium (LB, BD Difco) at 37 °C or 30 °C
+when grown to perform allelic exchange experiments. Antibiotics were
+used at the following concentrations: ampicillin (Ap), 100 μg/ml,
+chloramphenicol (Cm), 25 μg/ml, kanamycin (Km), 25-75 μg/ml, tetracycline (Tc), 2.5 µg/ml.
+Genetically modiﬁed E. coli strains were constructed either by λred recombination or P1 phage transduction, as described in the
+
+following. The primers were synthesized by Eurogentec, and the
+sequencing was done by Euroﬁns.
+For λ-red recombination, PCR products (detailed below) were
+transferred by the λ-red recombination method into E. coli K-12
+MG1655 and derivatives or UTI89 and derivatives transformed with the
+pKOBEGA or pKOBEG plasmids84, which contain the λ-Red operon
+under the control of the arabinose-inducible araBAD promoter. PCR
+fragments were dialyzed on a 0.025 μm porosity ﬁlter (Millipore) and
+electroporated after induction with 0.2 % arabinose. Bacteria were
+spread on LB agar plates with the appropriate selection antibiotic and
+incubated overnight at 37 °C. Transformants were checked by PCR and
+sequencing, and then tested for ampicillin or chloramphenicol resistance to test loss of pKOBEGA or pKOBEG, respectively.
+The PCR products that have been generated are described below:
+– ZipATM-mCherry2-TcR: A fragment containing ZipATMmCherry2 and a TcR cassette was created in two steps. First, the TcR
+cassette was ampliﬁed from pBR322 vector85 with primers HK022-attTc-F/ Tc-R, and the ZipATM-mCherry2 fusion was ampliﬁed from E. coli
+TB28(attHKpHC503)34 with Tc-PzapA-F/HK022-att-mCherry-R. The
+
+Table 1 | Strains used in this study
+Strains
+
+Description
+
+Relevant information
+
+Source or reference
+
+source of ZipA-mCherry2
+
+34
+
+source of HU-GFP
+
+38
+
+E. coli
+MG1655
+
+Wild-type E. coli K-12
+
+TB28::attHKpHC503
+
+MG1655 ΔlacIZYA PzapA-ZipA(TM)-mCherry2, ApR
+
+CHN128 = MG1655 GFP
+
+intC::PR-meGFP CmR
+
+SJ156 = HU-GFP PsulA-mCherry
+
+hupA-GFP KmR PsulA-mCherry
+
+Lab collection
+
+Ivan Matic’s lab
+
+MG1655 PcpxP-meGFP
+
+galK::cpxP-meGFP CmR
+
+MG1655 PrecA-YFP
+
+intC::PrecA-YFP CmR
+
+MG1655 mKate
+
+ΔintC::PR-mKate-cat CmR
+
+source for mKate
+
+88
+
+BW25113 slmA
+
+ΔslmA::KmR
+
+source for slmA
+
+89
+
+BW25113 rcsB
+
+R
+
+ΔrcsB::Km
+
+source for rcsB
+
+89
+
+BW25113 wcaJ
+
+ΔwcaJ::KmR
+
+source for wcaJ
+
+89
+
+BW25113 cpxR
+
+ΔcpxR::KmR
+
+source for cpxR
+
+89
+
+BW27783 FtsZ-mNG
+
+PftsZ-G55-ftsZ-Q56-mNeonGreen
+
+37
+
+XL1-Blue
+
+recA1 endA1 gyrA96 thi-1 hsdR17 supE44 relA1 lac [F ́ proAB lacIq ZΔM15
+Tn10] TcR
+
+Stratagene
+
+MG1655 ZipATM-mCherry
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR
+
+Ivan Matic’s lab
+Ivan Matic’s lab
+
+MG1655 GFP
+ZipATM-mCherry
+
+intC::PR-meGFP CmR tet-PzapA-ZipA(TM)-mCherry2 TcR
+
+MG1655 ZipATM-mCherry GFPAAV
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR intC::PR-GFPAAV CmR
+
+This study
+
+MG1655 HU-GFP
+
+hupA-GFP KmR
+
+This study
+
+MG1655 HU-GFP ZipATM-mCherry
+
+hupA-GFP KmR tet-PzapA-ZipA(TM)-mCherry2 TcR
+
+This study
+
+BW27783 FtsZ-mNG ZipATM-mCherry
+
+PftsZ-G55-ftsZ-Q56-mNeonGreen tet-PzapA-ZipA(TM)-mCherry2 TcR
+
+This study
+
+MG1655 PcpxP-meGFP ZipATM-mCherry
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR galK::cpxP-meGFP CmR
+
+This study
+
+MG1655 PrecA-YFP ZipATM-mCherry
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR intC::PrecA-YFP CmR
+
+This study
+
+XL1-Blue GEM40
+
+cat-Plac-PfV-GS-Sapphire CmR
+
+MG1655 GEM40
+
+cat-Plac-PfV-GS-Sapphire CmR
+
+attBλ site
+
+This study
+
+MG1655 GEM40 ZipATM-mCherry
+
+cat-Plac-PfV-GS-Sapphire CmR tet-PzapA-ZipA(TM)-mCherry2 TcR
+
+attBλ site
+
+This study
+
+MG1655 ZipATM-mCherry slmA
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR ΔslmA::KmR
+
+This study
+
+MG1655 ZipATM-mCherry rcsB
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR ΔrcsB::KmR
+
+This study
+
+MG1655 ZipATM-mCherry wcaJ
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR ΔwcaJ::KmR
+
+This study
+
+MG1655 ZipATM-mCherry cpxR
+
+tet-PzapA-ZipA(TM)-mCherry2 TcR ΔcpxR::KmR
+
+This study
+
+attBHK022 site
+
+This study
+
+This study
+
+in UTI89 (UPEC)
+UTI89 RFP
+
+aphA-marsRFP KmR
+
+UTI89
+
+57
+StrR
+
+57
+
+UTI89 mKate
+
+ΔintC::PR-mKate-cat CmR
+
+StrR
+
+This study
+
+UTI89 mKate rcsB
+
+ΔintC::PR-mKate-cat CmR ΔrcsB::KmR
+
+StrR
+
+This study
+
+Bacterial species and deleted genes are in italics.
+
+Nature Communications | (2026)17:10434
+
+13
+
+Article
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Table 2 | Plasmids used in this study
+Plasmids
+
+Description
+
+pPrcsA-GFP
+
+PrcsA-gfpmut2
+
+Relevant information
+
+56
+
+Source or reference
+
+pKOBEG
+
+pSC101tsΩPBAD-redγβα for λ Red recombination, CmR
+
+84
+
+pKOBEGA
+
+pSC101tsΩPBAD-redγβα for λ Red recombination, ApR
+
+pBR322
+
+ColE1 origin, ApR TcR
+
+source of tet gene
+
+85
+
+pCDNA3.1-pCMV-PfV-GSSapphire
+
+Fusion of the gene encoding for Pyrococcus furiosus encapsulin with the Sapphire
+ﬂuorophore, ApR
+
+source of GEM40
+
+39 Addgene #116933
+
+pMGC10
+
+Cloning vector for GEM40, LacI repressor, and Plac, ApR CmR
+
+35
+
+pREP4
+
+p15A origin, LacI repressor, KmR
+
+Qiagen
+
+gfp (AAV) under the control of the constitutive PR promoter, ApR ZZ–cutinase fusion
+directed to the periplasm, β-lactamase, ApR
+
+C. Beloin51,88
+
+84
+
+pZE1R-GFPAAV
+pEZZ-Cutinase
+Deleted genes are in italics.
+
+Table 3 | Primers used in this study
+Primer name
+
+Sequence (5’ → 3’) (enzymes' restriction sites are underlined)
+
+HK022-att-Tc-F
+
+CCATCCAGAGTCTTCGGGTCAGGGTTAAATTCACGGTCGGTGCACTTTAGTTTGCGCATTCACAGTTCTC
+
+Tc-R
+
+AGTGGTAGTCTCATGTTTGACAGCTTATCATCG
+
+Tc-PzapA-F
+
+GATAAGCTGTCAAACATGAGACTACCACTTTGGGCCCTGG
+
+HK022-att-mCherry-R
+
+ATAAGGCTTTATGCTAGATGCATTCCGCTTTGCGACTCAACCTTTTTCACAGAAAGGCCGGGAAATACC
+
+P1
+
+GGAATCAATGCCTGAGTG
+
+P4
+
+GGCATCAACAGCACATTC
+
+GEM40-XhoI-F
+
+CTCGAGAGGAGTAATTTTATGCTCTCAATAAATCCAACC
+
+GEM40-PmeI-R
+
+GTTTAAACTTATTTGTACAATTCATCAATACCA
+
+GEM40-seq1-F
+
+CCAAAAAGATATGCAAAGTTGCT
+
+GEM40-seq2-R
+
+ACCCACTACCGCTGCCAGACCA
+
+lambda-att-Cm-F
+
+CTTTTTGTCTTTTTACCTTCCCGTTTCGCTCAAGTTAGTACAAGAATTGCCGGCGGAT
+
+Cm-UGB1479-R
+
+TGAGACGTTGATCGGCACGTAAG
+
+Cm-UGB1479-F
+
+GCCGATCAACGTCTCAGACATCATAACGGTTCTGGCAAA
+
+lambda-att-Sapphire-R
+
+ATGAAATAGAAAAATGAATCCGTTGAAGCCTGCTTTTTTATTATTTGTACAATTCATCAATACCATGG
+
+lambda-att-ext5-F
+
+GGCGATAAATTGCCGCATCG
+
+lambda-att-ext3-R
+
+TGCCACCATCAAGGGAAAGCCC
+
+intC-PR-GFPAAV-F
+
+CGTAGATTTACAGTTCGTCATGGTTCGCTTCAGATCGTTGACAGCCGCACCTAACACCGTGCGTGTTGAC
+
+GFPAAV-R
+
+GCTTAAACTGCTGCAGCGTAGTTTTC
+
+GFPAAV-Cm-F
+
+GCTGCAGCAGTTTAAGCCGGAAGGGCATCGATGG
+
+intC-Cm-R
+
+ATAGTGTTAAGGTCGCTCACTCCACCTTCTCATCAAGCCAGTCCGCCCA
+
+intC-F
+
+ACGCCAAAAAGCAGAACGTGC
+
+intC-R
+
+TGCACTGGATTGCAAGACTTT
+
+hupA-F
+
+ATGAACAAGACTCAACTGATTGAT
+
+yjaH-R
+
+GAAGAGTTATGACTACAGGCAGTG
+
+slmA-F
+
+GGTCACTCTGGTCGTCAGTA
+
+slmA-R
+
+TGATTACAACTGCAAAGTGATCT
+
+wcaJ-F
+
+ATGGCATCAGCATGACCTTT
+
+wcaJ-R
+
+TCAGAAAGCGTATCTGCCAG
+
+cpxR-F
+
+TAACTATGCGCATCATTTGC
+
+cpxR-R
+
+GACATGCTGCTCAATCATCA
+
+mKate-F
+
+ACGCCAAAAAGCAGAACGTGC
+
+mKate-R
+
+TGCACTGGATTGCAAGACTTT
+
+rcsB-F
+
+CTTAAAGGCGTATTTGCCAT
+
+rcsB-R
+
+GATAAAACAGACGCTGACGTTA
+
+latter PCR product, plus the ampliﬁed TcR cassette were used for a twoway overlap PCR with primers HK022-att-Tc-F and HK022-attmCherry-R. The tet gene was oriented in the opposite direction to
+ZipATM-mCherry2. Primers HK022-att-Tc-F and HK022-att-mCherry-R
+carried 50 bp of homology with the insertion region at each end
+
+Nature Communications | (2026)17:10434
+
+(HK022 att site). The expected chromosome structure in the HK022 att
+site was conﬁrmed with primers P1 and P4 (Table 3)86. The PCR product
+was inserted into MG1655, MG1655 GFP, MG1655 HU-GFP, MG1655
+PcpxP-meGFP, MG1655 PrecA-YFP, MG1655 GEM40 and BW27783
+FtsZ-mNG.
+14
+
+Article
+– GFPAAV: The fragment PR-GFPAAV containing a CmR cassette was
+created in two steps87. First, a PR-GFPAAV fragment was ampliﬁed from
+the pZE1R-GFPAAV plasmid (kind gift from C. Beloin) with intC-PRGFPAAV-F/GFPAAV-R primers, and the CmR gene was PCR ampliﬁed from
+genomic DNA of E. coli MG1655 GFP ZipATM-mCherry with GFPAAV-CmF/intC-Cm-R primers. The PR-GFPAAV PCR product plus the ampliﬁed
+CmR cassette were used for a two-way overlap PCR with intC-PRGFPAAV-F/intC-Cm-R. The cat gene is oriented in the direction opposite
+that of PR-GFPAAV. Primers intC-PR-GFPAAV-F/intC-Cm-R carried 50 bp
+of homology with the insertion region at each end (intC site). The PCR
+product was electroporated into E. coli MG1655 ZipATM-mCherry, and
+the expected chromosome structure in the intC site was conﬁrmed
+with primers IntC-F and intC-R.
+– GEM40-CmR: The sequence encoded for the 40 nm-GEM was
+ampliﬁed using GEM40-XhoI-F/GEM40-PmeI-R primers from the plasmid pCDNA3.1-pCMVPfV-GS-Sapphire (Addgene #116933)39 and
+cloned into pMGC10 vector35 with XhoI and PmeI restriction sites. The
+plasmid contained the open reading frame encoding the Pyrococcus
+furiosus encapsulating 196 fused with the T-Sapphire ﬂuorophore
+under the control of the inducible Plac promoter. Then, a fragment
+40 nm-GEM containing a CmR cassette was created in two steps. First,
+the CmR gene was PCR ampliﬁed from E. coli TG1_λATT-Cm-GFP
+(UGB1479), kind gift from C. Beloin, and the 40 nm-GEM was ampliﬁed
+from the previously constructed pMGC10 plasmid with Cm-UGB1479F_λATT-Sapphire-R. The latter PCR product, plus the ampliﬁed CmR
+cassette were used for a two-way overlap PCR with λATT-Cm-F/λATTSapphire-R. The cat gene was oriented in the opposite direction to
+40 nm-GEM. Primers λATT-Cm-F/λATT-Sapphire-R carried 41 bp of
+homology with the insertion region at each end (λATT site). The
+expected chromosome structure in the λATT site was conﬁrmed with
+primers λATT-ext5-F and λATT-ext3-R. The PCR product was electroporated into both XL1-Blue and MG1655 backgrounds. In the latter, the
+low-copy plasmid pREP4 (Qiagen) was transferred into E. coli MG1655
+ZipATM-mCherry strain expressing 40 nm-GEMs, constitutively
+expressing the LacI repressor protein, and tightly regulating recombinant protein.
+– HU-GFP, slmA, wcaJ, cpxR, rcsB: PCR fragments containing a KmR
+cassette were ampliﬁed from E. coli SJ15638 or from the Keio
+collection88, respectively, with primers listed in Table 3.
+– mKate: a PCR fragment containing a CmR cassette was ampliﬁed
+from E. coli MG1655 mKate89 with primers mKate-F and mKate-R
+(Table 3).
+P1 allelic transduction from the Keio collection88 was used to
+delete the rcsB gene into E. coli MG1655 ZipATM-mCherry. Transductants were veriﬁed by PCR and sequencing, with the following primers
+listed in Table 3.
+
+Bacterial culture
+Bacteria were streaked from −80 °C frozen stocks onto fresh LB agar
+plates supplemented with the appropriate antibiotics and incubated
+overnight at 37 °C. For the experiments carried out with the
+MG1655 strain, a few bacterial colonies from plates were resuspended
+in 5 ml ﬁltered LB Miller and incubated for 7–12 h at 37 °C with agitation
+at 180 RPM. A bacterial subculture was then started in pre-warmed
+ﬁltered LB Miller at an optical density of 0.01 and incubated for 2 h at
+37 °C with agitation at 180 RPM. For the experiments carried out with
+the UTI89 strain, a few bacterial colonies from the plate were resuspended in 20 ml ﬁltered LB Miller and incubated overnight at 37 °C
+without agitation.
+
+Bacterial stress reporter validation
+Bacterial precultures were diluted at an optical density of 0.1, loaded in
+96-well black glass-bottom plates, submitted to a range of chemical
+stress inducers, and incubated in the plate reader (Cytation5, Biotek)
+under agitation at 37 °C with automated acquisition of optical density
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+and ﬂuorescence every 30 min for 18 h. Cephalexin (CEP) and ciproﬂoxacin (CIP) were used to induce envelope and DNA damage,
+respectively. CEP was used at 0, 5, 15, 20 µg/ml, and CIP at 0, 0.01, 0.1,
+0.5, 1, 10 µg/ml. For all the reporters, ﬂuorescence intensity increased
+with inducer concentration at a given optical density, validating
+reporter responsiveness.
+
+Bacterial proliferation on agar pads
+Bacterial proliferation on agar pads was used to assess bacterial
+growth in classical conditions. For this, exponentially growing bacteria
+diluted at an optical density of 0.015 were trapped between a glass
+coverslip and a 2 % agarose gel composed of LB Miller or M9 minimal
+media, placed under the microscope, and imaged at 37 °C (The Cube).
+
+Microfabrication
+Master containing the chip design was fabricated in the clean room at
+the LAAS-CNRS using two-layer stepper-based high-resolution photolithography. The designs of the silicon master molds were created
+using Clewin software by rescaling the dimensions of the chip previously developed to conﬁne yeasts16. Brieﬂy, the ﬁrst layer deﬁning the
+nutrient channels was patterned on a 1.1 µm layer of ECI positive
+photoresist using a UV projection stepper (Canon FPA 3000i4/i5,
+dose = 400 J/m2) and etched at a depth of 400 nm by high-density
+plasma etching. The second layer, deﬁning the growth chambers and
+the loading channels, was patterned on SU8 negative photoresist at a
+height of 2.6 µm. For this, the silicon wafer previously etched was
+coated with SU8 negative photoresist, aligned with the ﬁrst layer, and
+insolated in the stepper using a dose of 3000 J/m2. Characterization by
+proﬁlometer and scanning electron microscope was performed
+between each step to ensure a correct aspect ratio. Before being taken
+out of the clean room, the masters were passivated with silane. For
+chip preparation, a 15:1 mixture of PDMS (Sylgard 184, Dow corning)
+and curing agent was deposited in drops of roughly 100 µl on top of the
+chamber features and cured at 65 °C for 30 min. A 10:1 mixture was
+then poured and cured overnight at 65 °C. Then, PDMS was cut, punched, cleaned with isopropanol, bonded to pre-cleaned glass coverslips (Marienfeld, #1.5) using oxygen-plasma (Femto Science,
+power = 60 W, exposure time = 40 s), cured at 65 °C for 5 h, sterilized
+using UV ozone cleaner (UVO Cleaner, Jelight) for 30 min, and ﬁnally
+cured at 65 °C for 30 min. Prior to all experiments, the integrity of the
+nanochannels was checked.
+
+Microﬂuidic device operation
+The microﬂuidic chips were ﬁlled in the following order to prevent air
+bubbles within the channels using sterile equipment17. First, exponentially growing bacteria were loaded at an optical density of 0.3–0.4
+in the growth chambers. Second, the loading channel was ﬁlled with
+pre-warmed ﬁltered LB Miller using a Fluigent pressure controller
+(MFCS, Fluigent) set at 1 bar during the whole course of the experiments. Third, a plug was inserted at the outlet of the loading channel to
+allow continuous medium renewal within the growth chambers. The
+chips were then placed in the microscope thermoregulated chamber
+set at 37 °C.
+
+Microﬂuidic device calibration for pressure measurements
+Growth-induced pressure was inferred from the deformation of the
+chambers as previously done90. To optimize the detection of the
+chamber walls, the rigidity of the PDMS was adjusted, and the channel
+edges were ﬂuorescently stained by perfusing LB Miller supplemented
+with FM1-43 at 2 µg/ml. Chamber deformation was semi-automatically
+tracked using homemade Fiji and Python scripts. The relationship
+between deformation and growth-induced pressure was then calibrated as follows: the deformation of the loading channel was measured at the top of the channel under a range of known pressures (0,
+200, 400, 600, 800, 1000, 1500, 2000, 3000, 4000 mbar). The
+15
+
+Article
+applied pressure was represented as a function of the measured
+deformation and ﬁtted with a linear regression curve (y = 282.6x,
+R2 = 0.99) (Supplementary Fig. 1H). This calibration curve was established for all the chips where force measurements were performed. To
+facilitate force measurements while looking at other ﬂuorescent
+reporters, we also calibrated the growth-induced pressure as a function of the number of bacteria in the 2D focal plane of observation.
+This provided a strategy to infer the pressure in the chamber by using
+the number of bacteria as a readout and determine the corresponding
+phases of conﬁnement (Supplementary Fig. 2C). Here is a full list of
+ﬁgures where growth-induced pressure was measured by tracking
+chamber deformation, either automatically or manually based on
+bright ﬁeld images as previously done16: Figs. 1D, 2B–D, 4C, D, M, N,
+6B–D and Supplementary Figs. 1F–J, 3I, 5B, D, F–H, 6N.
+
+Osmotic shocks
+Hyperosmotic shocks were performed by increasing the osmolarity of
+the culture medium using sorbitol (Sigma-Aldrich) at various concentrations (0.25, 0.5, 1 M) as previously done41,91, either using Ibidi
+channels or CellASIC ONIX commercial chambers when continuous
+ﬂow perfusion was required.
+In the ﬁrst assay, exponentially growing bacteria were introduced
+slowly within Ibidi channels (sticky-slide VI 0.4, Ibidi) coated with
+3-Aminopropyltriethoxysilane (APTES, Sigma-Aldrich) at 2 % in ethanol
+and incubated for 10 min at 37 °C to promote bacterial attachment. LB
+medium was then rinsed out and replaced with fresh medium supplemented with sorbitol at various concentrations (0.25, 0.5, 0.75, and
+1 M). Image acquisition was launched 30 s after changing the medium.
+Note that E. coli XL1Blue bacteria were used for these experiments.
+In the second assay, exponentially growing E. coli bacteria
+ﬂuorescently labeled at the inner membrane and DNA were loaded in
+B04A microﬂuidic perfusion plates (CellASIC), and pre-warmed
+medium was exchanged using the ONIX microﬂuidic platform (CellASIC). The culture medium was switched to culture medium supplemented with sorbitol at 0.5 M ﬁrst, and then 1 M to progressively
+increase cytoplasmic crowding. The culture medium was always
+supplemented with wheat germ agglutinin-AlexaFluor 642 (WGAAF642, Invitrogen) to ﬂuorescently label the cell wall. Bacterial division was monitored based on the inner membrane signal and conﬁrmed with cell wall ﬂuorescent staining in a time window of 3 min
+after the hyperosmotic shock, as previously done41. For quantiﬁcation, bacteria with a clear membrane invagination and delimitation at
+mid-cell were considered as dividing. The fraction of dividing cells
+was determined by manually counting the number of dividing bacteria over the total number of bacteria.
+
+Fluorescent probes
+Several ﬂuorescent probes were perfused in the bacterial conﬁner to
+characterize bacterial aggregates upon conﬁnement. SYTOX Green
+(Invitrogen) was supplemented in the culture medium at 5 µg/ml to
+ﬂuorescently stain nonviable bacteria characterized by a permeable
+envelope. FITC-Dextran 10 kDa (Sigma-Aldrich) was supplemented in
+the culture medium at 1 mg/ml to assess the kinetics of medium perfusion within conﬁned aggregates. The amphiphilic dye FM1-43 (AAT
+Bioquest) was supplemented in the culture medium at 2 µg/ml to
+ﬂuorescently stain PDMS walls.
+
+Live imaging
+Most of the experiments were performed using a spinning-disk confocal microscope (Ti Eclipse, Nikon) equipped with a spinning-disk
+module (CSU-X1, Yokogawa) and a 100X oil objective (Plan Fluor,
+NA = 1.45) coupled to a Live-SR SIM-like module (Gataca Systems). The
+microscope stage was kept at 37 °C using a temperature controller
+(The Cube). Fluorescence was recorded using a CMOS camera (95B
+Prime, Photometrics). The laser power was set at 30 %, the exposure
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+time was set at 300 ms, and the focus was maintained using a Perfect
+Focus System (PFS, Nikon). Image acquisitions were computercontrolled using MetaMorph software and custom-made scripts
+(Molecular Devices). The CellASIC experiments (Fig. 3H–K) were
+imaged using a confocal microscope (LSM710, Zeiss) equipped with an
+Airyscan module (Zeiss) and a 63X oil objective (Plan Apochromat,
+NA = 1.4 DIC M27). Super-resolution 3D imaging of the chips (Supplementary Fig. 2A) was performed at a ﬁxed time point using a SIM
+microscope (Zeiss Elyra7, Lattice SIM) equipped with the 63X oil
+objective described above. Similar Z-stacks acquisitions were performed using 1 µm-wide beads to correct optical aberrations (Tetraspeck, Invitrogen).
+Unless otherwise stated, bacterial proliferation in the bacterial
+conﬁner was monitored with a time-lapse of 30 min frame rate over
+12–17 h and Z-stacks of 0.1 µm step over 1 µm centered around the
+focal plane corresponding to the nanochannels. For force measurement, a MetaMorph script was used to acquire Z-stacks of 0.2 µm
+over 2.6 µm to monitor chamber walls at the height of maximal
+deformation. For tracking analyses, bacterial proliferation was
+monitored at 5 min frame rate for 5–6 h only to avoid photobleaching. Bacterial proliferation in agar pads was monitored with a timelapse of 5 min frame rate over 2.5 h to avoid nutrient depletion.
+40 nm-GEMs diffusion was imaged in stream mode every 50 ms over
+2.5 s using a laser power set at 95 %.
+
+Assessment of bacterial metabolic activity
+A live-cell enzymatic assay based on the Förster resonance energy
+transfer (FRET) probe 7-hydroxycoumarin-cephalosporin-ﬂuorescein
+acetoxymethyl ester (CCF2/AM) was used to assess bacterial metabolic
+activity51,92. The probe, originally developed for eukaryotic cells, was
+adapted for bacterial use inside the bacterial conﬁner (Fig. 4J). This
+substrate is membrane-permeable, and removal of AM groups based
+on the activity of an esterase (i.e., cutinase) allows retention of the
+probe within the cell. The CCF2 molecule is ﬂuorescent when excited
+with a blue laser (λ = 405 nm), with an emission spectrum that depends
+on enzymatic cleavage of the β-lactam linker between the coumarin
+(donor) and ﬂuorescein (acceptor) ﬂuorophores. In metabolically
+active cells expressing β-lactamase, CCF2/AM is converted, impacting
+FRET efﬁciency and therefore producing a ﬂuorescence shift from
+green to blue. Because E. coli lacks efﬁcient periplasmic esterase
+activity to remove AM groups, we expressed a periplasmic cutinase in
+addition to β-lactamase to promote local de-esteriﬁcation and retention of the ﬂuorescent product within the periplasm51. Cells expressing
+pEZZ-cutinase or not were loaded with CCF2/AM under constant perfusion, and ﬂuorescence was recorded by live microscopy in the green
+(ﬂuorescein, data not shown) and blue (coumarin) channels (Fig. 4K).
+We further validated these results with medium-switch experiments in
+which CCF2/AM was loaded at the start of Phase 3 (Supplementary Fig. 5K).
+
+Antibiotic perfusion to arrest protein synthesis
+Sub-MIC spectinomycin concentrations that reduce protein synthesis
+while maintaining cell viability were determined by measuring OD600
+and ﬂuorescence intensity from the PR-GFP reporter across a range of
+concentrations using a plate reader (Cytation5, Biotek), as shown in
+Supplementary Fig. 5L, M. Finally, a concentration that partially
+inhibited translation while maintaining growth was selected (5 µg/ml).
+In the bacterial conﬁner, perfusion was switched to a medium containing 5 µg/ml spectinomycin at the beginning of Phase 2 (i.e., ∼1 h
+after conﬁnement onset). GIP and ﬂuorescence intensity from the PRGFP reporter were monitored in parallel.
+
+Image analysis
+All analysis scripts and representative datasets required to reproduce
+the analyses, including those for the model, are publicly available (see
+16
+
+Article
+the “Data Availability” and “Code Availability” sections for the
+repository link).
+Force measurements. Fluorescent images of chamber walls at a
+height of 2.6 µm (i.e., the top of the chamber at the beginning of the
+experiment—but also the height at which the chamber is the most
+deformed during the whole course of the experiment) were binarized
+using the Otsu auto-threshold in Fiji and veriﬁed manually. The distance along the x-axis between the chamber walls was measured using
+a Python script and used to compute the deformation over time with
+respect to its initial size. A similar analysis was performed on the
+calibration channel to establish the calibration curve. The deformation
+of the chamber was then related to the corresponding growth-induced
+pressure by using the equation established during the calibration.
+Bacterial single-cell segmentation and tracking. Strains with membrane labeling were segmented using ilastik93 (v1.3.3) pixelclassiﬁcation workﬂow, trained speciﬁcally on the bacterial inner
+membrane ﬂuorescent signal. The model ﬁle generated from manual
+annotations was then used in TrackMate, using its ilastik integration35
+(v7.11.1) to segment bacteria with a threshold on the probability map of
+0.6. For strains having only a cytoplasmic labeling (UTI89 strains),
+bacteria were segmented with TrackMate, using its Omnipose94 integration with parameters: pretrained model bact_ﬂuor_omni, cell diameter 2 µm. For the morphology measurements reported in Figs. 2A–E,
+5D, and 6D, E, G, L, and in Supplementary Figs. 3B, C, G, I, 4R, and 6O, P,
+segmentation mistakes were manually corrected using Fiji on the
+exported mask images. To measure bacterial division and growth rates
+(Fig. 2F, Supplementary Fig. 3D–F), the segmented bacteria were
+tracked with TrackMate using the overlap tracker with parameters: min
+IoU 0.1, scale 1.3. Tracking mistakes were manually corrected in
+TrackMate.
+Bacterial width and length measurements. Bacterial width and
+length were measured using a custom approach in Python (Supplementary Fig. 2D). Each bacterium contours were extracted from the
+TrackMate ﬁle. From these contours, the skeleton was computed with
+the scikit-image skeletonize function using the Zhang algorithm95 that
+proved to be more robust than the Lee algorithm96 in the case of small
+and irregularly shaped bacteria. When needed, spurious small
+branchings were pruned from the skeleton that was then simpliﬁed
+using the Douglas-Peucker algorithm97 to obtain the bacterium medial
+line. The length of the bacterium was computed as the length of the
+medial line plus the value of the distance map at the skeleton tips. The
+bacterial width was deﬁned as the median of the width distribution
+measured along the medial line, again using the distance map. The
+shape irregularity index was measured as the standard deviation of this
+distribution normalized by its mean value for the wild-type strain
+(Supplementary Fig. 6O, P).
+Karyoplasmic ratio. The DNA occupancy in single bacteria was
+determined by segmenting the DNA channel in images (Fig. 3D, E
+and Supplementary Fig. 4K, L). As above, we used the ilastik pixel
+classiﬁcation workﬂow and trained a model on the DNA channel that
+was further used in TrackMate with a threshold on the probability
+map of 0.7. The Python script to measure the karyoplasmic ratio
+from the bacterial and DNA masks is given in the Supplementary
+Information.
+Single bacteria measurements. All the bacterial segmentation data
+generated with TrackMate and ilastik, with or without tracking data,
+were analyzed subsequently with dedicated Python scripts, tailored for
+the speciﬁc feature to extract. Fluorescence intensity measurements
+and bacterial area were extracted from the numerical features in
+TrackMate objects.
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+
+Growth and division rates. Single-cell growth (gA) and division (gD)
+rates (in min−1) were computed from single-cell tracks using the folbirth
+and g D = t
+lowing formulae: g A = At division A
+t
+division
+
+birth
+
+1
+
+division t birth
+
+; with At the area
+
+of the bacterium at time t (i.e., birth or division time). Values were
+recorded at the division time to generate single-cell curves (Supplementary Fig. 3E), subsequently pulled together and time-averaged to
+obtain the graphs in Fig. 2F.
+Protein production rate. The protein production rate (PPR) of a
+ﬂuorescent protein was measured over time as the variation of the
+protein total ﬂuorescent intensity (TFI) over the whole chamber divi. This meaded by the number of bacteria N, i.e., PPR ¼ N1 ½TFI1  ðdðTFIÞÞ
+dt
+surement cannot be done at the single-cell scale because of the volume
+changes induced by the reductive divisions.
+Determination of transcriptional reporter activation. Bacteria
+expressing ﬂuorescent transcriptional reporters (PrcsA-GFP, PcpxPmeGFP, PrecA-YFP) were classiﬁed as activated or non-activated
+based on a threshold on the fold-change of cytoplasmic mean
+ﬂuorescence intensity, with respect to movie frames where bacteria
+were not conﬁned. Fold change values from all movies were pooled
+into two histograms (non-conﬁned vs. conﬁned). Reporters were
+considered activated when the two distributions exhibited two discernible peaks. In this case, a manual threshold was deﬁned to
+quantify the percentage of activated bacteria (Supplementary
+Fig. 6C, F, I).
+Analysis of unstable GFP. For each chamber, the mean GFP ﬂuorescence intensities were measured over time in the largest regions
+of interest inscribed within each chamber, using Fiji. Then, the
+background GFP ﬂuorescence intensity was measured over time
+in an area outside the chamber and away from any visible
+structure. This background GFP ﬂuorescence intensity was subtracted from the mean GFP ﬂuorescence intensity of the chamber.
+These measures were performed independently for the stable GFP
+chambers and the unstable GFPAAV ones (Supplementary Fig. 4G, H).
+Based on mean ﬂuorescence intensities of GFP and GFPAAV as a
+function of growth-induced pressure, we estimated corresponding
+protein production rate (kproduction) based on the following equation:
+
+i
+dMFIðtÞ h
+= k production  k degradation + k growth MFIðtÞ
+dt
+with MFI indicating here the total mean ﬂuorescence intensity at the
+chamber scale, kgrowth the growth rate, (also named g_A in the theoretical model and the rest of the article) and kdegradation the degradation
+rate. Since we measured kgrowth, this also allows us to estimate the net
+production rate kproduction − kdegradation. (Supplementary Fig. 4I, J and
+Supplementary Note 1).
+Analysis of cutinase. The measurements of coumarin mean ﬂuorescence intensities were performed as described above in the section
+“Analysis of unstable GFP”, i.e., over time within the chambers after
+background ﬂuorescence intensity subtraction (Fig. 4K).
+Analysis of spectinomycin-perfused chambers. The measures of
+GFP mean ﬂuorescence intensities were performed as described above
+in the section “Analysis of unstable GFP”, i.e., over time within the
+chambers after background ﬂuorescence intensity subtraction (Fig. 4M).
+Spatial pattern of Rcs transcriptional response. In Fig. 5A, the contour delineating a zone of lower Rcs activation in the chambers was
+drawn manually to roughly include all bacteria for which RcsA intensity
+17
+
+Article
+was below a threshold. This threshold was determined by the Otsu
+method on the distribution of RcsA intensity measured on all bacteria
+in 3 chambers. Then, bacteria were classiﬁed as Center or Edges
+depending on whether they were found respectively inside or outside
+this contour (Fig. 5D). The same spatial classiﬁcation was used in
+Supplementary Fig. 3F to quantify potential heterogeneities in growth
+and division rate within the chamber.
+40 nm-GEMs diffusion measurements. Single 40 nm-GEMs nanoparticles were tracked using the MOSAIC Fiji plugin using the following
+parameters: size = 3 pixels, cutoff = 0, link = 1 frame, displacement = 5
+pixels per frame. Tracks longer than 10 points were analyzed using a
+MATLAB code from a previous study39. The Mean Squared Displacement (MSD) was computed over time Δt and ﬁtted linearly over the
+ﬁrst 0.5 s. The diffusion coefﬁcient D was then calculated as D = MSD/
+4Δt (Supplementary Fig. 4M).
+
+Data visualization and statistical analysis
+The number of technical replicates (N), tracks (ntracks), bacteria
+(nbacteria), and chambers (nchambers) is speciﬁed in the corresponding
+legends. All the observations described in the bacterial conﬁner were
+highly reproducible and observed in more than 15 chambers. Complex
+single-cell analyses were completed on a representative subset of data
+(nchambers = 2–4) for the sake of time. Quantiﬁcations still consider a
+large number of individual bacteria (3928 ≤ nbacteria ≤ 50661). Details
+on statistical analyses are written in the ﬁgure legends. For all the
+experiments, data visualization and statistical analysis were performed
+in GraphPad Prism.
+
+Reporting summary
+Further information on research design is available in the Nature
+Portfolio Reporting Summary linked to this article.
+
+Data availability
+All data supporting the ﬁndings of this study have been deposited in
+Zenodo and are publicly available at https://doi.org/10.5281/zenodo.
+20324554. All underlying numerical data are available as complete
+Prism ﬁles for each ﬁgure, including all information necessary to
+reproduce the statistical analyses. A representative source dataset is
+available for each analysis to enable testing and validation of the
+analysis code. Additional information required to interpret or reproduce the results is available within the article, its Supplementary
+Information, and the Zenodo repository, or from the lead contact
+upon request.
+
+Code availability
+All code generated in this study (including the one for the theoretical
+model) and required to reproduce the analyses presented in this study
+is available in the Zenodo repository (https://doi.org/10.5281/zenodo.
+20324554).
+
+References
+1.
+2.
+
+3.
+
+4.
+5.
+
+Roca-Cusachs, P., Conte, V. & Trepat, X. Quantifying forces in cell
+biology. Nat. Cell. Biol. 19, 742–751 (2017).
+Horta, C. A., Doan, K. & Yang, J. Mechanotransduction pathways in
+regulating epithelial-mesenchymal plasticity. Curr. Opin. Cell Biol.
+85, 102245 (2023).
+S. Piccolo, T. Panciera, P. Contessotto, M. Cordenonsi, YAP/TAZ as
+master regulators in cancer: modulation, function and therapeutic
+approaches. Nat. Cancer 4, 9–26 (2023).
+Persat, A. et al. The Mechanical World of Bacteria. Cell 161,
+988–997 (2015).
+Dufrêne, Y. F. & Persat, A. Mechanomicrobiology: how bacteria
+sense and respond to forces. Nat. Rev. Microbiol. 18,
+227–240 (2020).
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+6.
+
+Eskandarian, H. A. et al. Mechanical morphotype switching as
+an adaptive response in mycobacteria. Sci. Adv. 10,
+eadh7957 (2024).
+7. Mishra, R. et al. Mechanopathology of bioﬁlm-like Mycobacterium
+tuberculosis cords. Cell 186, 5135–5150 (2023).
+8. Bonazzi, D. et al. Intermittent Pili-Mediated Forces Fluidize Neisseria
+meningitidis Aggregates Promoting Vascular Colonization. Cell
+174, 143–155.e16 (2018).
+9. Cont, A., Rossy, T., Al-Mayyah, Z. & Persat, A. Bioﬁlms deform soft
+surfaces and disrupt epithelia. eLife 9, e56533 (2020).
+10. Sauer, K. et al. The bioﬁlm life cycle: expanding the conceptual
+model of bioﬁlm formation. Nat. Rev. Microbiol. 20, 608–620 (2022).
+11. Chu, E. K., Kilic, O., Cho, H., Groisman, A. & Levchenko, A. Selfinduced mechanical stress can trigger bioﬁlm formation in uropathogenic Escherichia coli. Nat. Commun. 9, 4087 (2018).
+12. Männik, J. et al. Robustness and accuracy of cell division in
+Escherichia coli in diverse cell shapes. Proc. Natl. Acad. Sci. USA
+109, 6957–62 (2012).
+13. Yang, D., Jennings, A. D., Borrego, E., Retterer, S. T. & Männik, J.
+Analysis of Factors Limiting Bacterial Growth in PDMS Mother
+Machine Devices. Front. Microbiol. 9, 871 (2018).
+14. Gervais, T. et al. E. coli prepares for starvation by dramatically
+remodeling its proteome in the ﬁrst hours after loss of nutrients.
+Mol. Syst. Biol. https://doi.org/10.1038/s44320-026-00226-5
+(2026). Epub ahead of print.
+15. Männik, J., Driessen, R., Galajda, P., Keymer, J. E. & Dekker, C. Bacterial growth and motility in sub-micron constrictions. Proc. Natl.
+Acad. Sci. U.S.A. 106, 14861–14866 (2009).
+16. Delarue, M. et al. Self-driven jamming in growing microbial populations. Nat. Phys. 12, 762–766 (2016).
+17. Alric, B., Formosa-Dague, C., Dague, E., Holt, L. J. & Delarue, M.
+Macromolecular crowding limits growth under pressure. Nat. Phys.
+18, 411–416 (2022).
+18. Ben Meriem, Z. et al. A microﬂuidic mechano-chemostat for tissues
+and organisms reveals that conﬁned growth is accompanied with
+increased macromolecular crowding. Lab Chip 23,
+4445–4455 (2023).
+19. Di Meglio, I. et al. Pressure and curvature control of the cell cycle in
+epithelia growing under spherical conﬁnement. Cell Rep. 40,
+111227 (2022).
+20. Shroff, N. P. et al. Proliferation-driven mechanical compression
+induces signalling centre formation during mammalian organ
+development. Nat. Cell. Biol. 26, 519–529 (2024).
+21. Rizzuti, I. et al. Mechanical-control of cell proliferation increases
+resistance to chemotherapeutic agents. Phys. Rev. Lett. 125,
+128103 (2020).
+22. Sreepadmanabh, M. et al. Cell shape affects bacterial colony
+growth under physical conﬁnement. Nat. Commun. 15, 9561 (2024).
+23. Hashimi, A. & Tocheva, E. Cell envelope diversity and evolution
+across the bacterial tree of life. Nat. Microbiol. 9, 2475–2487 (2024).
+24. Rojas, E. R. et al. The outer membrane is an essential load-bearing
+element in Gram-negative bacteria. Nature 559, 617–621 (2018).
+25. Sun, J., Rutherford, S. T., Silhavy, T. J. & Huang, K. C. Physical
+properties of the bacterial outer membrane. Nat. Rev. Microbiol. 20,
+236–248 (2022).
+26. Cho, S.-H., Dekoninck, K. & Collet, J.-F. Envelope-Stress Sensing
+Mechanism of Rcs and Cpx Signaling Pathways in Gram-Negative
+Bacteria. J. Microbiol. 61, 317–329 (2023).
+27. Mason, G., Footer, M. J. & Rojas, E. R. Mechanosensation induces
+persistent bacterial growth during bacteriophage predation. mBio
+14, e02766–22 (2023).
+28. Zietek, M. et al. Bacterial cell widening alters periplasmic size and
+activates envelope stress responses. EMBO J 44, 5816–5833 (2025).
+29. Anderson, G. G. et al. Intracellular Bacterial Bioﬁlm-Like Pods in
+Urinary Tract Infections. Science 301, 105–107 (2003).
+18
+
+Article
+30. Rosen, D. A., Hooton, T. M., Stamm, W. E., Humphrey, P. A. &
+Hultgren, S. J. Detection of Intracellular Bacterial Communities in
+Human Urinary Tract Infection. PLoS Med. 4, e329 (2007).
+31. Justice, S. S. et al. Differentiation and developmental pathways of
+uropathogenic Escherichia coli in urinary tract pathogenesis. Proc.
+Natl. Acad. Sci. U.S.A. 101, 1333–1338 (2004).
+32. Sharma, K. et al. Dynamic persistence of UPEC intracellular bacterial communities in a human bladder-chip model of urinary tract
+infection. eLife 10, e66481 (2021).
+33. Masters, E. A. et al. Evolving concepts in bone infection: redeﬁning
+“bioﬁlm”, “acute vs. chronic osteomyelitis”, “the immune proteome” and “local antibiotic therapy. Bone Res. 7, 20 (2019).
+34. Yao, Z., Kahne, D. & Kishony, R. Distinct Single-Cell Morphological
+Dynamics under Beta-Lactam Antibiotics. Mol. Cell. 48,
+705–712 (2012).
+35. Ershov, D. et al. TrackMate 7: integrating state-of-the-art segmentation algorithms into tracking pipelines. Nat. Methods 19,
+829–832 (2022).
+36. Devany, J., Falk, M. J., Holt, L. J., Murugan, A. & Gardel, M. L.
+Epithelial tissue conﬁnement inhibits cell growth and leads
+to volume-reducing divisions. Dev. Cell 58, 1462–1476.e8
+(2023).
+37. Moore, D. A., Whatley, Z. N., Joshi, C. P., Osawa, M. & Erickson, H. P.
+Probing for Binding Regions of the FtsZ Protein Surface through
+Site-Directed Insertions: Discovery of Fully Functional FtsZ-Fluorescent Proteins. J. Bacteriol. 199, e00553–16 (2016).
+38. Pelletier, J. et al. Physical manipulation of the Escherichia coli
+chromosome reveals its soft nature. Proc. Natl. Acad. Sci. U.S.A.
+109, E2649–E2656 (2012).
+39. Delarue, M. et al. mTORC1 Controls Phase Separation and the Biophysical Properties of the Cytoplasm by Tuning Crowding. Cell 174,
+338–349.e20 (2018).
+40. Si, F. et al. Mechanistic Origin of Cell-Size Control and Homeostasis
+in Bacteria. Curr. Biol. 29, 1760–1770.e7 (2019).
+41. Sun, J., Shi, H. & Huang, K. C. Hyperosmotic Shock Transiently
+Accelerates Constriction Rate in Escherichia coli. Front. Microbiol.
+12, 718600 (2021).
+42. Cho, H., McManus, H. R., Dove, S. L. & Bernhardt, T. G. Nucleoid
+occlusion factor SlmA is a DNA-activated FtsZ polymerization
+antagonist. Proc. Natl. Acad. Sci. U.S.A. 108, 3773–3778 (2011).
+43. Knapp, B. D. et al. Decoupling of Rates of Protein Synthesis from
+Cell Expansion Leads to Supergrowth. Cell Syst. 9,
+434–445.e6 (2019).
+44. Rollin, R., Joanny, J.-F. & Sens, P. Physical basis of the cell size
+scaling laws. eLife 12, e82490 (2023).
+45. Venkova, L. et al. A mechano-osmotic feedback couples cell
+volume to the rate of cell deformation. eLife 11, e72381 (2022).
+46. Lemière, J., Real-Calderon, P., Holt, L. J., Fai, T. G. & Chang, F.
+Control of nuclear size by osmotic forces in Schizosaccharomyces
+pombe. eLife 11, e76075 (2022).
+47. Cadart, C., Venkova, L., Recho, P., Lagomarsino, M. C. & Piel, M. The
+physics of cell-size regulation across timescales. Nat. Phys. 15,
+993–1004 (2019).
+48. Neurohr, G. E. et al. Excessive Cell Growth Causes Cytoplasm
+Dilution And Contributes to Senescence. Cell 176,
+1083–1097.e18 (2019).
+49. Park, J. O. et al. Metabolite concentrations, ﬂuxes and free energies
+imply efﬁcient enzyme usage. Nat Chem Biol 12, 482–489 (2016).
+50. Srivastava, N. et al. A Dual Homeostatic Regulation of Dry Mass and
+Volume Deﬁnes a Target Density in Proliferating Mammalian Cells
+[Preprint] Biorxiv https://doi.org/10.1101/2025.04.24.650395
+(2025).
+51. Nord, O., Gustrin, A. & Nygren, P.-A. Fluorescent detection of betalactamase activity in living Escherichia coli cells via esterase supplementation. FEMS Microbiol. Lett. 242, 73–9 (2005).
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+52. Kohanski, M. A., Dwyer, D. J. & Collins, J. J. How antibiotics kill
+bacteria: from targets to networks. Nat. Rev. Microbiol. 8,
+423–35 (2010).
+53. Mishra, R., Minc, N. & Peter, M. Cells under pressure: how yeast cells
+respond to mechanical forces. Trends Microbiol. 5, 495–510 (2022).
+54. Mitchell, A. M. & Silhavy, T. J. Envelope stress responses: balancing
+damage repair and toxicity. Nat. Rev. Microbiol. 17, 417–428 (2019).
+55. Delhaye, A., Collet, J.-F., Laloux, G. & Fly, A. on the Wall: How Stress
+Response Systems Can Sense and Respond to Damage to Peptidoglycan. Front. Cell. Infect. Microbiol. 9, 380 (2019).
+56. Zaslaver, A. et al. A comprehensive library of ﬂuorescent transcriptional reporters for Escherichia coli. Nat. Methods. 3,
+623–628 (2006).
+57. Mora-Bau, G. et al. Macrophages Subvert Adaptive Immunity to
+Urinary Tract Infection. PLoS Pathog. 11, e1005044 (2015).
+58. Köhn, R. M. et al. A simple ex vivo bladder infection model permits
+study of host-pathogen interactions in UTI. FEMS Microbes 7,
+xtag012 (2026).
+59. Rojas, E. R. & Huang, K. C. Regulation of microbial growth by turgor
+pressure. Curr. Opin. Microbiol. 42, 62–70 (2018).
+60. Offroy, M., Razaﬁtianamaharavo, A., Beaussart, A., Pagnout, C. &
+Duval, J. F. L. Fast automated processing of AFM PeakForce curves
+to evaluate spatially resolved Young modulus and stiffness of turgescent cells. RSC Adv. 10, 19258–19275 (2020).
+61. Deng, Y., Sun, M. & Shaevitz, J. W. Direct measurement of cell wall
+stress stiffening and turgor pressure in live bacterial cells. Phys.
+Rev. Lett. 107, 158101 (2011).
+62. Stewart, P. S. & Robertson, C. R. Microbial growth in a ﬁxed volume:
+studies with entrapped Escherichia coli. Appl. Microbiol. Biotechnol. 30, 34–40 (1989).
+63. Cai, R. et al. Freeman: Pressure sensing of lysosomes enables
+control of TFEB responses in macrophages. Nat. Cell Biol. 26,
+1247–1260 (2024).
+64. Charras, G. & Yap, A. S. Tensile Forces and Mechanotransduction at
+Cell–Cell Junctions. Curr. Biol. 28, R445–R457 (2018).
+65. Harris, A. R. et al. Characterizing the mechanics of cultured cell
+monolayers. Proc. Natl. Acad. Sci. USA 109, 16449–54 (2012).
+66. Shimaya, T., Okura, R., Wakamoto, Y. & Takeuchi, K. A. Scale
+invariance of cell size ﬂuctuations in starving bacteria. Commun.
+Phys. 4, 238 (2021).
+67. Kolter, R., SiegeIe, D. A. & Torma, A. The stationary phase of the
+bacterial life cycle. Annu. Rev. Microbiol. 47, 855–74 (1993).
+68. Alessandri, K. et al. Cellular capsules as a tool for multicellular
+spheroid production and for investigating the mechanics of tumor
+progression in vitro. Proc. Natl. Acad. Sci. U.S.A. 110,
+14843–14848 (2013).
+69. Helmlinger, G., Netti, P. A., Lichtenbeld, H. C., Melder, R. J. & Jain, R.
+K. Solid stress inhibits the growth of multicellular tumor spheroids.
+Nat. Biotechnol. 15, 778–83 (1997).
+70. Gray, W. T. et al. Nucleoid Size Scaling and Intracellular Organization of Translation across Bacteria. Cell 177, 1632–1648.e20 (2019).
+71. Holt, L. J. & Delarue, M. Macromolecular crowding: Sensing without
+a sensor. Curr. Opin. Cell Biol. 85, 102269 (2023).
+72. Monterroso, B. et al. Macromolecular Crowding, Phase Separation,
+and Homeostasis in the Orchestration of Bacterial Cellular Functions. Chem. Rev. 124, 1899–1949 (2024).
+73. Parry, B. R. et al. The Bacterial Cytoplasm Has Glass-like Properties
+and Is Fluidized by Metabolic Activity. Cell 156, 183–194 (2014).
+74. Mukherjee, A. et al. Bacterial cell wall biosynthesis is controlled by
+growth rate dependent modulation of turgor pressure in E. coli.
+[Preprint] Biorxiv https://doi.org/10.1101/2023.08.31.555748
+(2025).
+75. Brauer, A. M., Shi, H., Levin, P. A. & Huang, K. C. Physiological and
+regulatory convergence between osmotic and nutrient stress
+responses in microbes. Curr. Opin. Cell Biol. 81, 102170 (2023).
+19
+
+Article
+76. Wall, E., Majdalani, N. & Gottesman, S. The Complex Rcs Regulatory
+Cascade. Annu. Rev. Microbiol. 72, 111–139 (2018).
+77. Joseleau-Petit, D., Liébart, J.-C., Ayala, J. A. & D’Ari, R. Unstable
+Escherichia coli L Forms Revisited: Growth Requires Peptidoglycan
+Synthesis. J. Bacteriol. 189, 6512–6520 (2007).
+78. Billings, G. et al. De novo morphogenesis in L‐forms via geometric control of cell growth. Mol. Microbiol. 93,
+883–896 (2014).
+79. Ferrières, L. & Clarke, D. J. The RcsC sensor kinase is required for
+normal bioﬁlm formation in Escherichia coli K‐12 and controls the
+expression of a regulon in response to growth on a solid surface.
+Mol. Microbiol. 50, 1665–1682 (2003).
+80. Justice, S. S., Hunstad, D. A., Seed, P. C. & Hultgren, S. J. Filamentation by Escherichia coli subverts innate defenses during urinary
+tract infection. Proc. Natl. Acad. Sci. USA 103, 19884–9 (2006).
+81. Song, J. et al. Abraham: TLR4-mediated expulsion of bacteria from
+infected bladder epithelial cells. Proc. Natl. Acad. Sci. USA 106,
+14966–71 (2009).
+82. Mulvey, M. A., Schilling, J. D. & Hultgren, S. J. Establishment of a
+Persistent Escherichia coli Reservoir during the Acute Phase of a
+Bladder Infection. Infect. Immun. 69, 4572–4579 (2001).
+83. Laubacher, M. E. & Ades, S. E. The Rcs Phosphorelay Is a Cell
+Envelope Stress Response Activated by Peptidoglycan Stress and
+Contributes to Intrinsic Antibiotic Resistance. J. Bacteriol. 190,
+2065–2074 (2008).
+84. Chaveroche, M.-K., Ghigo, J.-M. & d’Enfert, C. A rapid method for
+efﬁcient gene replacement in the ﬁlamentous fungus Aspergillus
+nidulans. Nucleic Acids Res. 28, 97e–997 (2000).
+85. Bolivar, F., Boyer, H. W., Rodriguez, R. L. & Betlach, M. C. Construction and characterization of new cloning vehicles. I. Ampicillinresistant derivatives of the plasmid pMB9. Gene 2, 75–93 (1977).
+86. Haldimann, A. & Wanner, B. L. Conditional-Replication, Integration, Excision, and Retrieval Plasmid-Host Systems for Gene
+Structure-Function Studies of Bacteria. J. Bacteriol. 183,
+6384–6393 (2001).
+87. Andersen, J. B. et al. New unstable variants of green ﬂuorescent
+protein for studies of transient gene expression in bacteria. Appl.
+Environ. Microbiol. 64, 2240–6 (1998).
+88. T. Baba, et al, Construction of Escherichia coli K‐12 in‐frame, singlegene knockout mutants: the Keio collection. Mol. Syst. Biol.
+2 (2006).
+89. Micaletto, M., Fleurier, S., Dion, S., Denamur, E. & Matic, I. The
+protein carboxymethyltransferase–dependent aspartate salvage
+pathway plays a crucial role in the intricate metabolic network of
+Escherichia coli. Sci. Adv. 10, eadj0767 (2024).
+90. Delarue, M. et al. SCWISh network is essential for survival under
+mechanical pressure. Proc. Natl. Acad. Sci. U.S.A. 114,
+13465–13470 (2017).
+91. Rojas, E., Theriot, J. A. & Huang, K. C. Response of Escherichia coli
+growth rate to osmotic shock. Proc. Natl. Acad. Sci. U.S.A. 111,
+7807–7812 (2014).
+92. Zlokarnik, G. et al. Quantitation of transcription and clonal selection
+of single living cells with beta-lactamase as reporter. Science 279,
+84–8 (1998).
+93. Berg, S. et al. ilastik: interactive machine learning for (bio)image
+analysis. Nat. Methods 16, 1226–1232 (2019).
+94. Cutler, K. J. et al. Omnipose: a high-precision morphology-independent solution for bacterial cell segmentation. Nat. Methods 19,
+1438–1448 (2022).
+95. Zhang, T. Y. & Suen, C. Y. A fast parallel algorithm for thinning
+digital patterns. Commun. ACM 27, 236–239 (1984).
+96. Lee, T. C., Kashyap, R. L. & Chu, C. N. Building Skeleton Models via
+3-D Medial Surface Axis Thinning Algorithms. CVGIP: Graphical
+Models and Image Processing 56, 462–478 (1994).
+
+Nature Communications | (2026)17:10434
+
+https://doi.org/10.1038/s41467-026-76492-6
+97. Douglas, D. H. & Peucker, T. K. Algorithms for the reduction of the
+number of points required to represent a digitized line or its caricature. CCA. 10, 112–122 (1973).
+
+Acknowledgements
+The authors thank C. Beloin, I. Matic, M.-F. Bredeche, M. Micaletto, J. Bos,
+T. Bernhardt, and A. Lindner for providing bacterial strains and helping
+with the cloning strategy; K. Kline for suggesting to us to work with
+pathogenic strains; M. A. Ingersoll, L. Ramirez-Finn, and L. Deltourbe for
+providing UPEC strains and expertise on UTI, helping writing and editing
+several parts of the manuscript; S. Gobaa, J. Wong, A. Salles, and
+members of the Biomaterials & Microﬂuidics and Photonic BioImaging
+facilities at Institut Pasteur; A. Lecestre and all the engineers of the LAASCNRS clean room for technical assistance; M.-G. Côme for providing
+built-in scripts for image acquisition; O. Disson in M. Lecuit’s lab for
+giving access to a microscope equipped with a CellASIC system; P.
+Nivoit for editing all supplementary videos present in the paper; C.
+Beloin and I. Matic for fruitful discussions and feedbacks; S. Rigaud from
+the Image Analysis Hub at the Institut Pasteur for initial guidance in
+image analysis; A. Persat, P. Sens, B. Baum, C. Beloin, and I. Matic for
+reading the manuscript. Technological realizations were partly supported by the French RENATECH network.
+
+Author contributions
+L.L.B., M.D., G.D. and D.B. designed the study. L.L.B. designed, performed, and analyzed most experiments and actively contributed to
+manuscript preparation by building ﬁgures and writing the manuscript.
+B.A., L.L.B. and M.D. designed the bacterial conﬁner and optimized the
+protocol for microfabrication. R.R. built up a theoretical model of bacterial growth under conﬁnement and edited the manuscript. L.X. and
+L.L.B. built up the pipelines for bacterial segmentation, tracking, and
+post-processing, and performed image analysis of the microscopy
+datasets. M.A. performed the experiments for the revision process. S.G.
+constructed most of the bacterial strains used in this study, together
+with L.L.B., L.M. provided crucial help with microfabrication of the
+nanochannels in the conﬁner. M.P. gave essential conceptual feedback
+on the theoretical model, suggested key experiments, provided feedback throughout the study, and helped write and edit several parts of the
+manuscript. J.Y.T. supervised L.X., provided feedback on all the image
+analysis presented in this study, and helped with study conceptualization. M.D., G.D. and D.B. developed the initial hypothesis, supervised the
+study, and wrote the manuscript. All authors contributed to manuscript
+preparation.
+
+Funding
+This work was supported by the Integrative Biology of Emerging
+Infectious Diseases (IBEID) laboratory of excellence (ANR-10-LABX-62),
+the National Infrastructure France-BioImaging supported by the
+French National Research Agency (ANR-24-INBS-0005 FBI BIOGEN), la
+Fondation pour la Recherche Médicale (FRM, FDT202204015046 to
+LLB, EQU202203014654 to GD, and FDT202504020138 to LX), the
+Agence Nationale pour la Recherche (ANR-21-CE13-0033-01 MechaMenin to DB) and the European Union (ERC UnderPressure, grant
+agreement number 101039998 to MD; ERC Destop to GD, ERC
+HomePath to DB). LLB was a student from the FIRE PhD program funded by the Bettencourt Schueller foundation. LX received funding by
+the INCEPTION project (PIA/ANR-16-CONV-0005) and is a student from
+the FIRE PhD program funded by the Bettencourt Schueller foundation
+and the EURIP graduate program (ANR-17-EURE-0012). Views and opinions expressed are those of the author(s) only and do not necessarily
+reﬂect those of the European Union or the European Research Council.
+Neither the European Union nor the granting authority can be held
+responsible for them.
+
+20
+
+Article
+
+Competing interests
+The authors declare no competing interests.
+
+Additional information
+Supplementary information The online version contains
+supplementary material available at
+https://doi.org/10.1038/s41467-026-76492-6.
+Correspondence and requests for materials should be addressed to
+Morgan Delarue, Guillaume Duménil or Daria Bonazzi.
+Peer review information Nature Communications thanks the anonymous reviewers for their contribution to the peer review of this work. A
+peer review ﬁle is available.
+Reprints and permissions information is available at
+http://www.nature.com/reprints
+
+https://doi.org/10.1038/s41467-026-76492-6
+Open Access This article is licensed under a Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License,
+which permits any non-commercial use, sharing, distribution and
+reproduction in any medium or format, as long as you give appropriate
+credit to the original author(s) and the source, provide a link to the
+Creative Commons licence, and indicate if you modiﬁed the licensed
+material. You do not have permission under this licence to share adapted
+material derived from this article or parts of it. The images or other third
+party material in this article are included in the article’s Creative
+Commons licence, unless indicated otherwise in a credit line to the
+material. If material is not included in the article’s Creative Commons
+licence and your intended use is not permitted by statutory regulation or
+exceeds the permitted use, you will need to obtain permission directly
+from the copyright holder. To view a copy of this licence, visit http://
+creativecommons.org/licenses/by-nc-nd/4.0/.
+© The Author(s) 2026
+
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional afﬁliations.
+
+Nature Communications | (2026)17:10434
+
+21
+
+
