@@ -1,10 +1,10 @@
-# Mental Palace — Epistemic Memory & Living Knowledge Runtime
+# Episteme MCP (`episteme-mcp`)
 
-**Zero-infrastructure epistemic memory for AI agents** (100% CPU, Python stdlib + NumPy, **SQLite + FTS5**, pure-stdlib MCP `stdio` server — no Docker, no Neo4j, no vector database required).
+**Zero-infrastructure epistemic memory & living knowledge MCP server** (100% CPU, Python stdlib + NumPy, **Lazy SQLite WAL + FTS5**, pure-stdlib MCP `stdio` server — no Docker, no ChromaDB, no Neo4j, no vector database required).
 
-Unlike flat RAG — which treats outdated specs, active rules, and scoped exceptions as equally valid chunks — **Mental Palace** separates an immutable verbatim **Cold Lab Notebook (`ColdStore`)** from an epistemic **Hot Map (`MentalPalace`)** with explicit **boundary conditions**, **evidence-gated belief revision (supersession/falsification without erasure)**, **Dual-Layer Epistemic PPR**, and **offline Sleep-Time Compute (EvoSCM)**.
+Unlike flat RAG or verbatim vector logs — which treat outdated specs, active rules, and scoped exceptions as equally valid chunks — **Episteme MCP** separates an immutable verbatim **Cold Lab Notebook (`ColdStore`)** from an epistemic **Hot Map (`MentalPalace`)** with explicit **boundary conditions**, **evidence-gated belief revision (supersession/falsification without erasure)**, **Dual-Layer Epistemic PPR**, **opt-in Hybrid FTS5 + Dense RRF**, and **offline Sleep-Time Compute (EvoSCM Phases 1–3)**.
 
-> **Where it shines (honest positioning):** Living knowledge bases where facts evolve over time, versions replace earlier defaults while scoped exceptions and evergreen rules remain valid (ADRs, engineering specs, product policies, scientific literature, and long-horizon active-learning agents).
+> **Where it shines (honest positioning):** Living knowledge bases where facts evolve over time, versions replace earlier defaults while scoped exceptions and evergreen rules remain valid (ADRs, engineering specs, product policies, Obsidian vaults, scientific literature, and long-horizon active-learning agents).
 
 ---
 
@@ -48,28 +48,27 @@ Evaluated on `google/gemini-3.8-flash` + `nomic-embed-text` (~40 real multi-turn
 
 *(Honest note: on casual multi-topic chat logs, document-level EvoSCM stayed conservative with `0` false-positive supersessions while opt-in Hybrid RRF tied #1 at `0.933`, outperforming BM25 `+6.6 pp`, Hybrid+Reranker `+13.3 pp`, and Dense `+20.0 pp`. Sub-session conversational fact updates are planned for v0.5.)*
 
-### 5. Scale & Latency (7,500 chunks / 500 docs — SQLite WAL + FTS5 stdlib)
-- **Load:** `28.4 ms` (`9.2×` faster than legacy JSON) | **Incremental `+1 doc` write:** `11.9 ms` (`8.5×` faster) | **FTS5 BM25:** `14.3 ms` | **End-to-end `palace.query()`:** `28.7 ms`.
+### 5. Scale, Low-RAM Lazy SQLite & Concurrency (v0.5.0)
+- **Lazy LRU `ColdStore` (`2,101` chunks / 150 docs):** **`2.15 ms` load** (`0` chunk texts preloaded in RAM), **`2.47 ms` incremental `+1 doc` write** via `BEGIN IMMEDIATE` + incremental `UPSERT` (multi-agent safe).
+- **7,500 chunks / 500 docs:** **`14.3 ms` FTS5 BM25** | **`28.7 ms` end-to-end `palace.query()`**.
+- **Token & Write Efficiency:** Hot/Cold deduplication trims redundant `full_cloud` prose (`-6.1%` chars on Living KB with `1.000` recall); batched document extraction packs up to 5 chunks/call (`~4–5×` fewer write calls); EvoSCM Phase 3 adds sub-session atomic fact supersession (`[SUPERSEDED FACT]` guardrails).
 
 ---
 
 ## Quick Start
 
-### Install (1 command)
+### Run via `uvx` (zero setup)
 ```bash
-pip install -e ".[dev]"
-```
+# Ingest a local docs/, ADR folder, or Obsidian vault (incremental sha256 + auto-supersession on file edits)
+uvx episteme-mcp ingest ./docs --palace-dir ./palace_data
 
-### Run the Test Suite (CPU, ~4s)
-```bash
-pytest -q tests/
-```
+# Query directly from the terminal
+uvx episteme-mcp query "What is the current production auth standard?" --palace-dir ./palace_data
 
-### Run the Zero-Dependency MCP Server (`stdio`, SQLite + FTS5)
-```bash
-mental-palace-mcp --palace-dir ./palace_data --default-profile full_cloud --storage sqlite
+# Launch the zero-dependency MCP stdio server (for Cursor, Claude Desktop, Antigravity)
+uvx episteme-mcp --palace-dir ./palace_data --default-profile full_cloud
 ```
-*(Or without installing: `PYTHONPATH=src python3 -m palace.mcp_server --palace-dir ./palace_data --default-profile full_cloud --storage sqlite`. Add `--embed-model nomic-embed-text` for opt-in Hybrid `FTS5 + Dense RRF` retrieval.)*
+*(Add `--embed-model nomic-embed-text` for opt-in Hybrid `FTS5 + Dense RRF` retrieval. Or install locally with `pip install -e ".[dev]"` and run `pytest -q tests/`.)*
 
 Exposes **2 primary high-level tools** (`palace_remember`, `palace_recall`), **7 low-level primitives** (`palace_ingest_document`, `palace_propose_claim`, `palace_revise_belief`, `palace_query`, `palace_dereference_chunks`, `palace_sleep_consolidate`, `palace_curiosity_frontier`), and **3 resources** (`palace://stats`, `palace://revision-log`, `palace://curiosity-frontier`).
 
@@ -79,7 +78,7 @@ See [docs/MCP_SETUP.md](docs/MCP_SETUP.md) for copy-paste configs for **Antigrav
 
 ## Repository Structure
 
-- `src/palace/` — Core runtime: `cold_store.py` (with opt-in `HttpEmbeddingClient` & `search_hybrid`), `mental_palace.py`, `sqlite_store.py`, `schema.py`, `llm_client.py`, `baselines.py`, `mcp_server.py`.
+- `src/palace/` — Core runtime: `cli.py`, `cold_store.py` (with opt-in `HttpEmbeddingClient` & `search_hybrid`), `mental_palace.py` (Dual-Layer Epistemic PPR + EvoSCM Phases 1–3), `sqlite_store.py` (Lazy LRU + WAL `BEGIN IMMEDIATE` + FTS5), `schema.py`, `llm_client.py`, `baselines.py`, `mcp_server.py`.
 - `experiments/exp0_bacterial_confinement/` — Single-paper contamination-free QA benchmark (Nature Comms July 2026).
 - `experiments/exp1_multi_doc_interference/` — 12-paper (303 chunks) multi-doc interference & belief revision benchmark.
 - `experiments/exp2_blackbox_lab/` — Zero-leakage black-box active-curiosity virtual lab (Real & Blind `--anonymize`).
@@ -87,7 +86,7 @@ See [docs/MCP_SETUP.md](docs/MCP_SETUP.md) for copy-paste configs for **Antigrav
 - `experiments/exp_living_kb/` — Versioned technical docs benchmark (Helios Cloud Platform) with TF-IDF, BM25, Recency, Dense, Hybrid RRF, and Hybrid + LLM Reranker baselines.
 - `experiments/exp_longmemeval/` — External LongMemEval (`knowledge-update`) public benchmark runner.
 - `docs/` — [FOUNDATIONS_AND_MATHEMATICS.md](docs/FOUNDATIONS_AND_MATHEMATICS.md), [MCP_SETUP.md](docs/MCP_SETUP.md), [HANDOFF_STATE.md](docs/HANDOFF_STATE.md).
-- `tests/` — 45 deterministic CPU unit & integration tests.
+- `tests/` — 58 deterministic CPU unit & integration tests.
 
 ## License
 

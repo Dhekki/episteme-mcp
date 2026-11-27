@@ -1,24 +1,24 @@
-# Mental Palace MCP Server Setup Guide
+# Episteme MCP Server Setup Guide
 
-`src/palace/mcp_server.py` exposes the Mental Palace cognitive runtime (`mental-palace`, v`0.4.0`) as a **pure Python stdlib JSON-RPC 2.0 server over `stdio`** (`2024-11-05` and `2025-03-26` protocol versions).
+`episteme-mcp` (v`0.5.0`, backed by `src/palace/mcp_server.py` and `src/palace/cli.py`) exposes an epistemic memory runtime as a **pure Python stdlib JSON-RPC 2.0 server over `stdio`** (`2024-11-05` and `2025-03-26` protocol versions) plus a 1-command folder ingestion CLI.
 
-- **Zero external dependencies / zero infra:** runs 100% on CPU with no `mcp` SDK, no `pydantic`, no Docker, and no Neo4j.
-- **SQLite + FTS5 persistence by default (`palace.sqlite`):** WAL-mode incremental transactional writes (`~11.9 ms` per doc update at 7,500 chunks vs `101 ms` JSON rewrite) and native C FTS5 BM25 (`~14 ms` at 7,500 chunks; `9.2×` faster reload than JSON), with full backwards compatibility for legacy JSON directories.
-- **Automatic asymmetric reload:** tracks SQLite `write_seq` (or JSON `mtime/size`) so an external cheap/local indexer can update disk state while a cloud IDE agent reads live updates.
-- **Clean transport:** JSON-RPC messages use `stdin`/`stdout`; all diagnostics are routed to `stderr` (`[mental-palace-mcp] ...`).
+- **Zero external dependencies / zero infra:** runs 100% on CPU with only `numpy` — no `mcp` SDK, no `pydantic`, no Docker, no ChromaDB, and no Neo4j.
+- **Lazy SQLite + FTS5 persistence (`palace.sqlite`):** WAL-mode `BEGIN IMMEDIATE` multi-agent safe incremental `UPSERT` (`2.47 ms` per doc update at 2,100+ chunks), bounded LRU lazy chunk loading (`2.15 ms` reload with `0` chunk texts preloaded into RAM), and C-speed FTS5 BM25.
+- **Automatic asymmetric reload:** tracks SQLite `write_seq` (or legacy JSON `mtime/size`) so an external CLI/local indexer can update disk state while a cloud IDE agent reads live updates.
+- **Clean transport:** JSON-RPC messages use `stdin`/`stdout`; all diagnostics are routed to `stderr`.
 
 ---
 
-## 1. Local Launch & Smoke Test
-
-Run directly from the repository root (or install the package in editable mode):
+## 1. Quick Start with `uvx` or Local Install
 
 ```bash
-PYTHONPATH=/home/dhekki/Documents/Projects/AGI/src \
-  python3 -m palace.mcp_server \
-  --palace-dir ./palace_data \
-  --default-profile full_cloud \
-  --storage sqlite
+# Run MCP server directly via uvx (once published to PyPI)
+uvx episteme-mcp --palace-dir ./palace_data --default-profile full_cloud
+
+# Ingest a local docs/, ADR folder, or Obsidian vault (incremental sha256 + auto-supersession on edits)
+uvx episteme-mcp ingest ./docs --palace-dir ./palace_data
+uvx episteme-mcp query "What is the current production auth standard?" --palace-dir ./palace_data
+uvx episteme-mcp stats --palace-dir ./palace_data
 ```
 
 Verify the `stdio` handshake and tool listing locally without starting an IDE client:
@@ -27,8 +27,7 @@ Verify the `stdio` handshake and tool listing locally without starting an IDE cl
 printf '%s\n%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-| PYTHONPATH=/home/dhekki/Documents/Projects/AGI/src \
-  python3 -m palace.mcp_server --palace-dir /tmp/palace_smoke_test
+| episteme-mcp --palace-dir /tmp/episteme_smoke_test
 ```
 
 ### CLI Flags & Environment Variables
@@ -56,19 +55,15 @@ Replace `/home/dhekki/Documents/Projects/AGI` and `./palace_data` if your checko
 ```json
 {
   "mcpServers": {
-    "mental-palace": {
-      "command": "python3",
+    "episteme": {
+      "command": "uvx",
       "args": [
-        "-m",
-        "palace.mcp_server",
+        "episteme-mcp",
         "--palace-dir",
-        "/home/dhekki/Documents/Projects/AGI/palace_data",
+        "./palace_data",
         "--default-profile",
         "full_cloud"
-      ],
-      "env": {
-        "PYTHONPATH": "/home/dhekki/Documents/Projects/AGI/src"
-      }
+      ]
     }
   }
 }
@@ -79,19 +74,15 @@ Replace `/home/dhekki/Documents/Projects/AGI` and `./palace_data` if your checko
 ```json
 {
   "mcpServers": {
-    "mental-palace": {
-      "command": "python3",
+    "episteme": {
+      "command": "uvx",
       "args": [
-        "-m",
-        "palace.mcp_server",
+        "episteme-mcp",
         "--palace-dir",
-        "/home/dhekki/Documents/Projects/AGI/palace_data",
+        "./palace_data",
         "--default-profile",
         "full_cloud"
-      ],
-      "env": {
-        "PYTHONPATH": "/home/dhekki/Documents/Projects/AGI/src"
-      }
+      ]
     }
   }
 }
@@ -102,19 +93,15 @@ Replace `/home/dhekki/Documents/Projects/AGI` and `./palace_data` if your checko
 ```json
 {
   "mcpServers": {
-    "mental-palace": {
-      "command": "python3",
+    "episteme": {
+      "command": "uvx",
       "args": [
-        "-m",
-        "palace.mcp_server",
+        "episteme-mcp",
         "--palace-dir",
-        "/home/dhekki/Documents/Projects/AGI/palace_data",
+        "./palace_data",
         "--default-profile",
-        "balanced_7b"
-      ],
-      "env": {
-        "PYTHONPATH": "/home/dhekki/Documents/Projects/AGI/src"
-      }
+        "full_cloud"
+      ]
     }
   }
 }

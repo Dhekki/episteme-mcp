@@ -190,15 +190,19 @@ Suporte nativo a Vertex AI (`--api-key gcloud` com refresh automático de token,
 
 ---
 
-## 5. Status Atual — Pronto para Release Open-Source (v0.4.0)
-Todos os **5 pontos da auditoria pré-release** + **busca híbrida opt-in** + **benchmark externo LongMemEval** concluídos (`45 passed`).
+## 5. Status Atual — `episteme-mcp` v0.5.0 Pronto para PyPI / GitHub
+- **Pacote & CLI unificada:** renomeado para **`episteme-mcp`** (disponível no PyPI; entrypoint `episteme-mcp = "palace.cli:main"` com `serve`, `ingest`, `query`, `stats` + fallback retrocompatível para MCP `stdio` via `uvx episteme-mcp`).
+- **SQLite Lazy + Concorrência (`src/palace/sqlite_store.py`):** `LazyChunkMapping` com LRU (`2.15 ms` load com `0` textos em RAM em `2.101` chunks), `UPSERT` incremental + `BEGIN IMMEDIATE` multi-agente (`2.47 ms` `+1 doc` write).
+- **Custo & EvoSCM Fase 3:** deduplicação Hot/Cold em `format_context_for_llm`, extração em lote (`extract_document_claims_batched`, 5 chunks/chamada) e supersessão sub-sessão em nível de fato (`extract_and_supersede_facts` + `[SUPERSEDED FACT]` guardrails no `run_longmemeval.py`).
+- **CI/CD PyPI:** `.github/workflows/publish.yml` com gate de `pytest` + Trusted Publishing em tags `v*`.
+- **Suíte de testes CPU:** **`58 passed`** (`pytest -q tests/`).
 
 ---
 
-## 6. Comandos Úteis de Verificação
+## 6. Comandos Úteis de Verificação & Publicação
 ```bash
 pytest -q tests/
-python3 experiments/exp_living_kb/run_living_kb.py --mode cpu-eval
-python3 experiments/exp_longmemeval/run_longmemeval.py --mode retrieval-eval --limit 15
-mental-palace-mcp --palace-dir ./palace_data --default-profile full_cloud --storage sqlite
+uv build
+uvx --from ./dist/episteme_mcp-0.5.0-py3-none-any.whl episteme-mcp --help
+uv publish --token pypi-SEU_TOKEN
 ```
