@@ -1061,6 +1061,186 @@ class MentalPalace:
             "curiosity_top_3": self.curiosity_frontier(top_k=3),
         }
 
+    def extract_and_supersede_facts(
+        self,
+        llm: Any,
+        *,
+        query: Optional[str] = None,
+        candidate_doc_ids: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """EvoSCM Phase 3: sub-session atomic fact extraction & chronological supersession.
+
+        Handles multi-topic documents/conversations where a newer session updates one atomic
+        fact (e.g., 3 -> 4, 27:30 -> 25:50) without deprecating unrelated facts in the same
+        earlier session.
+        """
+        empty_report: Dict[str, Any] = {
+            "facts_extracted": 0,
+            "facts_superseded": 0,
+            "superseded_fact_details": [],
+        }
+        if llm is None:
+            return empty_report
+
+        from .llm_client import FACT_SUPERSESSION_SYSTEM_PROMPT, parse_json_object
+
+        if candidate_doc_ids is not None:
+            cand_docs = [
+                self.cold_store.documents[did]
+                for did in candidate_doc_ids
+                if did in self.cold_store.documents
+            ]
+        else:
+            cand_docs = list(self.cold_store.documents.values())
+
+        cand_docs.sort(key=lambda d: (d.published_year is None, d.published_year or 0, d.doc_id))
+        cand_docs = cand_docs[:12]
+        dated_years = {d.published_year for d in cand_docs if d.published_year is not None}
+        if len(cand_docs) < 2 or len(dated_years) < 2:
+            return empty_report
+
+        doc_map = {d.doc_id: d for d in cand_docs}
+        excerpt_blocks: List[str] = []
+        for idx, doc in enumerate(cand_docs):
+            raw_parts = [
+                self.cold_store.chunks[cid].text
+                for cid in doc.chunk_ids
+                if cid in self.cold_store.chunks
+            ]
+            excerpt = re.sub(r"\s+", " ", "\n".join(raw_parts)).strip()[:700]
+            date_label = str(doc.published_year) if doc.published_year is not None else "unknown"
+            excerpt_blocks.append(
+                f"[{idx}] doc_id={doc.doc_id} | date={date_label} | title={doc.title}\n{excerpt}"
+            )
+
+        prompt_parts: List[str] = []
+        if query and query.strip():
+            prompt_parts.append(f"QUESTION: {query.strip()}")
+        prompt_parts.append("EXCERPTS:\n" + "\n\n".join(excerpt_blocks))
+        user_prompt = "\n\n".join(prompt_parts)
+
+        try:
+            raw = llm.generate(
+                FACT_SUPERSESSION_SYSTEM_PROMPT,
+                user_prompt,
+                max_new_tokens=512,
+                temperature=0.0,
+            )
+            parsed = parse_json_object(raw)
+        except Exception:
+            return empty_report
+
+        raw_facts = parsed.get("facts", [])
+        if not isinstance(raw_facts, list):
+            return empty_report
+
+        def _norm_val(val: str) -> str:
+            return re.sub(r"\s+", " ", val.strip().lower())
+
+        grouped: Dict[Tuple[str, str], List[Tuple[int, int, str, str, str, str]]] = defaultdict(list)
+        facts_extracted = 0
+        for order_idx, item in enumerate(raw_facts):
+            if not isinstance(item, dict):
+                continue
+            did = str(item.get("doc_id", "")).strip()
+            entity = str(item.get("entity", "")).strip()
+            attribute = str(item.get("attribute", "")).strip()
+            value = str(item.get("value", "")).strip()
+            if not (did and entity and attribute and value):
+                continue
+            doc = doc_map.get(did)
+            if doc is None or doc.published_year is None or not doc.chunk_ids:
+                continue
+            facts_extracted += 1
+            key = (normalize_concept_key(entity), normalize_concept_key(attribute))
+            grouped[key].append((int(doc.published_year), order_idx, did, entity, attribute, value))
+
+        facts_superseded = 0
+        superseded_details: List[Dict[str, str]] = []
+
+        for (_, norm_attr), entries in grouped.items():
+            if len(entries) < 2:
+                continue
+            entries.sort(key=lambda x: (x[0], x[1]))
+            distinct_ts = {e[0] for e in entries}
+            if len(distinct_ts) < 2:
+                continue
+
+            ts_new, _, new_did, new_entity, new_attr, new_value = entries[-1]
+            norm_new = _norm_val(new_value)
+            doc_new = doc_map[new_did]
+
+            seen_old: Set[Tuple[str, str]] = set()
+            earlier_diff: List[Tuple[int, str, str, str, str]] = []
+            for ts_old, _, old_did, old_entity, old_attr, old_value in entries[:-1]:
+                if ts_old >= ts_new:
+                    continue
+                norm_old = _norm_val(old_value)
+                if norm_old == norm_new:
+                    continue
+                dedup_k = (old_did, norm_old)
+                if dedup_k in seen_old:
+                    continue
+                seen_old.add(dedup_k)
+                earlier_diff.append((ts_old, old_did, old_entity, old_attr, old_value))
+
+            if not earlier_diff:
+                continue
+
+            try:
+                new_claim, _ = self.propose_claim(
+                    cause_name=new_entity,
+                    relation=norm_attr,
+                    effect_name=new_value,
+                    evidence_ptrs=doc_new.chunk_ids[:1],
+                    polarity=1,
+                    mechanism=f"Latest observed fact for {new_entity}.{new_attr} ({ts_new}).",
+                    quantitative_note=new_value,
+                    status=ClaimStatus.ACTIVE,
+                    confidence=0.95,
+                )
+            except EpistemicControllerError:
+                continue
+
+            for ts_old, old_did, old_entity, old_attr, old_value in earlier_diff:
+                doc_old = doc_map[old_did]
+                try:
+                    old_claim, _ = self.propose_claim(
+                        cause_name=old_entity,
+                        relation=norm_attr,
+                        effect_name=old_value,
+                        evidence_ptrs=doc_old.chunk_ids[:1],
+                        polarity=1,
+                        mechanism=f"Earlier value for {old_entity}.{old_attr} ({ts_old}) before update.",
+                        quantitative_note=old_value,
+                        status=ClaimStatus.ACTIVE,
+                        confidence=0.85,
+                    )
+                    self.supersede_claim(
+                        old_claim.claim_id,
+                        new_claim.claim_id,
+                        reason=f"EvoSCM Phase 3: sub-session fact update ({old_value} -> {new_value})",
+                    )
+                    facts_superseded += 1
+                    superseded_details.append(
+                        {
+                            "entity": new_entity,
+                            "attribute": norm_attr,
+                            "old_value": old_value,
+                            "new_value": new_value,
+                            "old_doc_id": old_did,
+                            "new_doc_id": new_did,
+                        }
+                    )
+                except EpistemicControllerError:
+                    continue
+
+        return {
+            "facts_extracted": facts_extracted,
+            "facts_superseded": facts_superseded,
+            "superseded_fact_details": superseded_details,
+        }
+
     def curiosity_frontier(self, top_k: int = 5) -> List[Dict[str, Any]]:
         scores: List[Dict[str, Any]] = []
         for cid, node in self.concepts.items():
@@ -1554,56 +1734,83 @@ class MentalPalace:
             else set()
         )
 
-        if result.active_claims and max_claims > 0:
-            header = "Active Causal Claims:"
-            if hot_len + 1 + len(header) <= hot_budget:
-                hot_lines.append(header)
-                hot_len += 1 + len(header)
+        def _build_hot_section(verbatim_ids: Set[str]) -> str:
+            hot_lines: List[str] = ["=== MENTAL PALACE BRIEFING ==="]
+            hot_len = len(hot_lines[0])
 
-            seen_sigs: Set[Tuple[Any, ...]] = set()
-            added_claims = 0
-            for clm in result.active_claims:
-                if added_claims >= max_claims:
-                    break
-                sig = (
-                    clm.cause_id,
-                    clm.relation,
-                    clm.effect_id,
-                    clm.polarity,
-                    _normalize_conditions(clm.boundary_conditions),
+            if result.activated_concepts:
+                concept_names = ", ".join(
+                    c["canonical_name"] for c in result.activated_concepts[: max(6, prof.top_concepts)]
                 )
-                if sig in seen_sigs:
-                    continue
-                seen_sigs.add(sig)
+                c_line = f"Key Concepts: {concept_names}"
+                if hot_len + 1 + len(c_line) <= hot_budget:
+                    hot_lines.append(c_line)
+                    hot_len += 1 + len(c_line)
 
-                c_name = self.concepts[clm.cause_id].canonical_name
-                e_name = self.concepts[clm.effect_id].canonical_name
-                clean_bc = [c for c in clm.boundary_conditions if not c.startswith("source:")]
-                cond = "; ".join(clean_bc[:3]) if clean_bc else "unspecified"
-                tag = clm.status.value.upper() if clm.status != ClaimStatus.ACTIVE else ("+" if clm.polarity >= 0 else "-")
-                quant = f" | Quant: {clm.quantitative_note}" if clm.quantitative_note else ""
-                drop_mech = bool(cold_chunk_id_set and any(ptr in cold_chunk_id_set for ptr in clm.evidence_ptrs))
-                mech = f" | Mech: {clm.mechanism}" if (clm.mechanism and not drop_mech) else ""
-                ptrs = ",".join(clm.evidence_ptrs[:2])
-                line = f"  - [{tag}] {c_name} --({clm.relation})--> {e_name} | When: {cond}{quant}{mech} [{ptrs}]"
-                if hot_len + 1 + len(line) > hot_budget:
-                    if added_claims == 0:
-                        avail = max(40, hot_budget - hot_len - 1)
-                        hot_lines.append(line[: avail - 3].rstrip() + "..." if len(line) > avail else line)
-                        hot_len += 1 + len(hot_lines[-1])
-                    break
-                hot_lines.append(line)
-                hot_len += 1 + len(line)
-                added_claims += 1
+            if result.active_claims and max_claims > 0:
+                header = "Active Causal Claims:"
+                if hot_len + 1 + len(header) <= hot_budget:
+                    hot_lines.append(header)
+                    hot_len += 1 + len(header)
 
-        if guardrail_block:
-            if len(guardrail_block) > guardrail_reserve and guardrail_reserve > 16:
-                guardrail_block = guardrail_block[: guardrail_reserve - 3].rstrip() + "..."
-            hot_lines.append(guardrail_block)
+                seen_sigs: Set[Tuple[Any, ...]] = set()
+                added_claims = 0
+                for clm in result.active_claims:
+                    if added_claims >= max_claims:
+                        break
+                    sig = (
+                        clm.cause_id,
+                        clm.relation,
+                        clm.effect_id,
+                        clm.polarity,
+                        _normalize_conditions(clm.boundary_conditions),
+                    )
+                    if sig in seen_sigs:
+                        continue
+                    seen_sigs.add(sig)
 
-        hot_section = "\n".join(hot_lines)
+                    c_name = self.concepts[clm.cause_id].canonical_name
+                    e_name = self.concepts[clm.effect_id].canonical_name
+                    clean_bc = [c for c in clm.boundary_conditions if not c.startswith("source:")]
+                    cond = "; ".join(clean_bc[:3]) if clean_bc else "unspecified"
+                    tag = clm.status.value.upper() if clm.status != ClaimStatus.ACTIVE else ("+" if clm.polarity >= 0 else "-")
+                    quant = f" | Quant: {clm.quantitative_note}" if clm.quantitative_note else ""
+                    is_active = clm.status == ClaimStatus.ACTIVE
+                    all_ptrs_verbatim = bool(
+                        use_cold
+                        and is_active
+                        and verbatim_ids
+                        and clm.evidence_ptrs
+                        and all(ptr in verbatim_ids for ptr in clm.evidence_ptrs)
+                    )
+                    compact_drop = bool(
+                        is_active
+                        and cold_chunk_id_set
+                        and any(ptr in cold_chunk_id_set for ptr in clm.evidence_ptrs)
+                    )
+                    drop_mech = all_ptrs_verbatim or compact_drop
+                    mech = f" | Mech: {clm.mechanism}" if (clm.mechanism and not drop_mech) else ""
+                    ptrs = ",".join(clm.evidence_ptrs[:2])
+                    line = f"  - [{tag}] {c_name} --({clm.relation})--> {e_name} | When: {cond}{quant}{mech} [{ptrs}]"
+                    if hot_len + 1 + len(line) > hot_budget:
+                        if added_claims == 0:
+                            avail = max(40, hot_budget - hot_len - 1)
+                            hot_lines.append(line[: avail - 3].rstrip() + "..." if len(line) > avail else line)
+                            hot_len += 1 + len(hot_lines[-1])
+                        break
+                    hot_lines.append(line)
+                    hot_len += 1 + len(line)
+                    added_claims += 1
 
-        # 3. Build Cold Excerpts using remaining budget dynamically
+            if guardrail_block:
+                gb = guardrail_block
+                if len(gb) > guardrail_reserve and guardrail_reserve > 16:
+                    gb = gb[: guardrail_reserve - 3].rstrip() + "..."
+                hot_lines.append(gb)
+
+            return "\n".join(hot_lines)
+
+        # 3. Build Cold Excerpts using remaining budget dynamically + Hot/Cold verbatim deduplication
         if use_cold:
             cold_chunks = result.lazy_cold_chunks[:max_cold_chunks]
             render_mode = prof.cold_render
@@ -1614,13 +1821,15 @@ class MentalPalace:
             else:
                 cold_header = "\n=== COLD NOTEBOOK EXCERPTS (FOCUSED) ==="
 
-            rem = max_chars - len(hot_section) - len(cold_header) - 1
-            if rem > 160:
-                focus_tokens: Set[str] = {t for t in tokenize(result.query) if t not in STOP_TOKENS and len(t) > 1}
-                for c in result.activated_concepts[:4]:
-                    focus_tokens.update(t for t in tokenize(c["canonical_name"]) if t not in STOP_TOKENS and len(t) > 2)
+            focus_tokens: Set[str] = {t for t in tokenize(result.query) if t not in STOP_TOKENS and len(t) > 1}
+            for c in result.activated_concepts[:4]:
+                focus_tokens.update(t for t in tokenize(c["canonical_name"]) if t not in STOP_TOKENS and len(t) > 2)
 
+            def _render_cold_lines(rem: int) -> Tuple[Optional[List[str]], Set[str]]:
+                if rem <= 160:
+                    return None, set()
                 cold_lines: List[str] = [cold_header]
+                verbatim_ids: Set[str] = set()
                 remaining_budget = rem
 
                 if render_mode == "focused" and not prof.compact_claims:
@@ -1637,16 +1846,17 @@ class MentalPalace:
                         remaining_budget -= len(entry) + 1
                 else:
                     clean_entries = [
-                        (f"[{ch.chunk_id} | {ch.section}] ", re.sub(r"\s+", " ", ch.text).strip())
+                        (ch.chunk_id, f"[{ch.chunk_id} | {ch.section}] ", re.sub(r"\s+", " ", ch.text).strip())
                         for ch in cold_chunks
                     ]
-                    total_verbatim = sum(len(hdr) + len(txt) + 1 for hdr, txt in clean_entries)
+                    total_verbatim = sum(len(hdr) + len(txt) + 1 for _, hdr, txt in clean_entries)
                     if total_verbatim <= rem:
-                        for hdr, txt in clean_entries:
+                        for cid, hdr, txt in clean_entries:
                             cold_lines.append(hdr + txt)
+                            verbatim_ids.add(cid)
                     else:
                         min_tail_slot = 220
-                        for idx, (hdr, txt) in enumerate(clean_entries):
+                        for idx, (cid, hdr, txt) in enumerate(clean_entries):
                             chunks_left = len(clean_entries) - idx
                             tail_chunks = chunks_left - 1
                             if remaining_budget - len(hdr) - 1 < 60:
@@ -1659,6 +1869,7 @@ class MentalPalace:
                                     allowed = remaining_budget - len(hdr) - 1
                                 if len(txt) <= allowed:
                                     snippet = txt
+                                    verbatim_ids.add(cid)
                                 else:
                                     snippet = extract_focused_snippet(txt, focus_tokens, max_chars=allowed)
                             else:
@@ -1670,12 +1881,28 @@ class MentalPalace:
                             entry = hdr + snippet
                             cold_lines.append(entry)
                             remaining_budget -= len(entry) + 1
+                return cold_lines, verbatim_ids
 
+            hot_section = _build_hot_section(set())
+            rem = max_chars - len(hot_section) - len(cold_header) - 1
+            cold_lines, verbatim_ids = _render_cold_lines(rem)
+
+            # Re-render Hot Map omitting redundant Mech prose for ACTIVE claims already covered verbatim below
+            if verbatim_ids and not (render_mode == "focused" and not prof.compact_claims):
+                hot_section = _build_hot_section(verbatim_ids)
+                rem = max_chars - len(hot_section) - len(cold_header) - 1
+                cold_lines, verbatim_ids_2 = _render_cold_lines(rem)
+                if verbatim_ids_2 != verbatim_ids and verbatim_ids_2:
+                    hot_section = _build_hot_section(verbatim_ids_2)
+                    rem = max_chars - len(hot_section) - len(cold_header) - 1
+                    cold_lines, _ = _render_cold_lines(rem)
+
+            if cold_lines is not None:
                 full_text = hot_section + "\n" + "\n".join(cold_lines)
             else:
                 full_text = hot_section
         else:
-            full_text = hot_section
+            full_text = _build_hot_section(set())
 
         if len(full_text) > max_chars:
             full_text = full_text[: max_chars - 3].rstrip() + "..."

@@ -749,7 +749,9 @@ def test_balanced_7b_and_full_cloud_profiles_tiered_verbatim_and_epistemic_gatin
     assert prior.chunk_ids[0] not in [c.chunk_id for c in res_cloud.lazy_cold_chunks]
     assert len(ctx_cloud) <= BUDGET_PROFILES["full_cloud"].max_chars
     assert "=== COLD NOTEBOOK EXCERPTS (VERBATIM) ===" in ctx_cloud
-    assert "UniqueMechInColdActive" in ctx_cloud
+    # Hot/Cold deduplication: active claims whose evidence chunks are verbatim omit redundant Mech:
+    assert "UniqueMechInColdActive" not in ctx_cloud
+    assert "MechKeptWhenNotInCold" in ctx_cloud
 
 
 def test_balanced_7b_has_higher_verbatim_cold_recall_than_compact_3b_on_nature_paper():
@@ -999,6 +1001,195 @@ def test_opt_in_hybrid_retrieval_cross_language_synonym_with_epistemic_gating(tm
     loaded = MentalPalace.load(str(db_dir))
     assert len(loaded.cold_store._chunk_embeddings) == 3
     assert loaded.cold_store.embed_model_name == "stub-bilingual"
+
+
+def test_hot_cold_token_deduplication_preserves_guardrails_and_saves_chars():
+    store = ColdStore()
+    d_old = store.ingest_text(
+        "old_spec",
+        "Old Spec",
+        "Legacy gateway enforces 600 rpm fixed-window limits.",
+        published_year=2023,
+    )
+    d_new = store.ingest_text(
+        "new_spec",
+        "New Spec",
+        "Production gateway uses distributed token-bucket rate limiting at 2400 rpm.",
+        published_year=2026,
+    )
+    palace = MentalPalace(store)
+    c_old, _ = palace.propose_claim(
+        "Legacy gateway",
+        "caps",
+        "600 rpm limit",
+        polarity=1,
+        mechanism="Fixed-window counter resets every 60 seconds in Redis.",
+        boundary_conditions=["legacy_default"],
+        quantitative_note="600 rpm",
+        evidence_ptrs=[d_old.chunk_ids[0]],
+    )
+    c_new, _ = palace.propose_claim(
+        "Production gateway",
+        "provides",
+        "2400 rpm quota",
+        polarity=1,
+        mechanism="Distributed token-bucket synchronizes per-POP burst credits across regional clusters cleanly.",
+        boundary_conditions=["production_tier"],
+        quantitative_note="2400 rpm",
+        evidence_ptrs=[d_new.chunk_ids[0]],
+    )
+    palace.supersede_claim(c_old.claim_id, c_new.claim_id, reason="Replaced by token-bucket v2")
+
+    res = palace.query("What is the production gateway rate limit quota?", budget_profile="full_cloud")
+    ctx_dedup = palace.format_context_for_llm(res, budget_profile="full_cloud", include_cold_excerpts=True)
+    ctx_hot_only = palace.format_context_for_llm(res, budget_profile="full_cloud", include_cold_excerpts=False)
+
+    # Mechanism prose is kept when cold excerpts are excluded, omitted when verbatim below
+    assert "Distributed token-bucket synchronizes" in ctx_hot_only
+    assert "Distributed token-bucket synchronizes" not in ctx_dedup
+    # Hot section with dedup must be strictly shorter than duplicating Mech in Hot Map
+    hot_dedup = ctx_dedup.split("=== COLD NOTEBOOK EXCERPTS", 1)[0]
+    assert len(hot_dedup) < len(ctx_hot_only)
+    # Boundary conditions, quantitative notes, pointers, and [SUPERSEDED] guardrails are preserved
+    assert "When: production_tier" in ctx_dedup
+    assert "Quant: 2400 rpm" in ctx_dedup
+    assert d_new.chunk_ids[0] in ctx_dedup
+    assert "[SUPERSEDED]" in ctx_dedup
+    assert "Legacy gateway" in ctx_dedup
+
+
+def test_extract_document_claims_batched_grounding_and_single_call():
+    from palace.llm_client import extract_document_claims_batched
+
+    store = ColdStore()
+    chunks = []
+    for i in range(5):
+        d = store.ingest_text(
+            f"batch_doc_{i}",
+            f"Batch Doc {i}",
+            f"Intervention_{i} increases Metric_{i} by {10 + i} percent under regime_{i}.",
+        )
+        chunks.append(store.get_chunk(d.chunk_ids[0]))
+
+    calls = []
+
+    class _MockBatchLLM:
+        def generate(self, system_prompt, user_prompt, max_new_tokens=1024, temperature=0.0):
+            calls.append((system_prompt, user_prompt, max_new_tokens))
+            return json.dumps({
+                "claims": [
+                    {
+                        "chunk_index": 0,
+                        "cause": "Intervention_0",
+                        "relation": "causes",
+                        "effect": "Metric_0",
+                        "polarity": 1,
+                        "mechanism": "Direct activation.",
+                        "boundary_conditions": ["regime_0"],
+                        "quantitative_note": "10%",
+                        "confidence": 0.9,
+                    },
+                    {
+                        "chunk_index": 4,
+                        "cause": "Intervention_4",
+                        "relation": "causes",
+                        "effect": "Metric_4",
+                        "polarity": 1,
+                        "mechanism": "Late batch activation.",
+                        "boundary_conditions": ["regime_4"],
+                        "quantitative_note": "14%",
+                        "confidence": 0.92,
+                    },
+                    {
+                        "chunk_index": 99,
+                        "cause": "FallbackCause",
+                        "relation": "causes",
+                        "effect": "FallbackEffect",
+                        "polarity": 1,
+                        "mechanism": "Out-of-range index falls back to batch[0].",
+                        "boundary_conditions": [],
+                        "quantitative_note": "",
+                        "confidence": 0.7,
+                    },
+                ]
+            })
+
+    extracted = extract_document_claims_batched(_MockBatchLLM(), chunks, max_chunks_per_batch=5)
+    assert len(calls) == 1
+    assert "[0] chunk_id=" in calls[0][1] and "[4] chunk_id=" in calls[0][1]
+    assert len(extracted) == 3
+    assert extracted[0]["chunk_id"] == chunks[0].chunk_id
+    assert extracted[1]["chunk_id"] == chunks[4].chunk_id
+    assert extracted[2]["chunk_id"] == chunks[0].chunk_id
+
+
+def test_extract_and_supersede_facts_preserves_unrelated_session_facts():
+    store = ColdStore()
+    d_old = store.ingest_text(
+        "sess_1",
+        "Session 2023/04/01",
+        "User tried 3 Korean restaurants so far and also adopted a rescue cat named Mochi.",
+        published_year=20230401,
+    )
+    d_new = store.ingest_text(
+        "sess_2",
+        "Session 2023/05/10",
+        "User visited a new Korean BBQ place, bringing total Korean restaurants tried to 4.",
+        published_year=20230510,
+    )
+    palace = MentalPalace(store)
+    c_unrelated, _ = palace.propose_claim(
+        "user",
+        "pet_name",
+        "Mochi",
+        polarity=1,
+        boundary_conditions=["session_1"],
+        evidence_ptrs=[d_old.chunk_ids[0]],
+    )
+
+    class _MockFactLLM:
+        def generate(self, system_prompt, user_prompt, max_new_tokens=512, temperature=0.0):
+            return json.dumps({
+                "facts": [
+                    {
+                        "doc_id": "sess_1",
+                        "entity": "user",
+                        "attribute": "korean_restaurants",
+                        "value": "3",
+                        "supersedes_earlier": False,
+                    },
+                    {
+                        "doc_id": "sess_2",
+                        "entity": "user",
+                        "attribute": "korean_restaurants",
+                        "value": "4",
+                        "supersedes_earlier": True,
+                    },
+                ]
+            })
+
+    rep = palace.extract_and_supersede_facts(_MockFactLLM(), query="How many Korean restaurants have I tried?")
+    assert rep["facts_extracted"] == 2
+    assert rep["facts_superseded"] == 1
+    assert rep["superseded_fact_details"] == [
+        {
+            "entity": "user",
+            "attribute": "korean_restaurants",
+            "old_value": "3",
+            "new_value": "4",
+            "old_doc_id": "sess_1",
+            "new_doc_id": "sess_2",
+        }
+    ]
+    # Old fact claim is SUPERSEDED, new fact claim is ACTIVE, unrelated claim on sess_1 remains ACTIVE!
+    assert c_unrelated.status == ClaimStatus.ACTIVE
+    statuses = [
+        (palace.concepts[c.cause_id].canonical_name, c.relation, palace.concepts[c.effect_id].canonical_name, c.status)
+        for c in palace.claims.values()
+    ]
+    assert ("user", "korean_restaurants", "3", ClaimStatus.SUPERSEDED) in statuses
+    assert ("user", "korean_restaurants", "4", ClaimStatus.ACTIVE) in statuses
+
 
 
 

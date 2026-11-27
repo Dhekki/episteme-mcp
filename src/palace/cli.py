@@ -14,9 +14,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import mcp_server
 from .cold_store import ColdStore
 from .llm_client import (
-    EXTRACTION_SYSTEM_PROMPT,
     OpenAICompatibleClient,
-    parse_extracted_claims_json,
+    extract_document_claims_batched,
 )
 from .mental_palace import EpistemicControllerError, MentalPalace
 from .schema import ClaimStatus, ColdDocument
@@ -114,48 +113,47 @@ def _extract_claims_for_doc(
     doc: ColdDocument,
     llm: OpenAICompatibleClient,
 ) -> int:
+    chunks = [
+        ch
+        for cid in doc.chunk_ids
+        for ch in [palace.cold_store.get_chunk(cid)]
+        if ch is not None
+    ]
+    if not chunks:
+        return 0
+
     committed = 0
-    for cid in doc.chunk_ids:
-        ch = palace.cold_store.get_chunk(cid)
-        if ch is None:
+    for item in extract_document_claims_batched(
+        llm,
+        chunks,
+        max_chunks_per_batch=5,
+        max_new_tokens=1024,
+    ):
+        cause = str(item.get("cause", "")).strip()
+        effect = str(item.get("effect", "")).strip()
+        chunk_id = str(item.get("chunk_id", "")).strip()
+        if not cause or not effect or not chunk_id:
             continue
-        prompt = (
-            f"doc_id: {ch.doc_id}\n"
-            f"chunk_id: {ch.chunk_id}\n"
-            f"section: {ch.section}\n\n"
-            f"EXCERPT:\n{ch.text}"
-        )
-        raw = llm.generate(
-            EXTRACTION_SYSTEM_PROMPT,
-            prompt,
-            max_new_tokens=512,
-            temperature=0.0,
-        )
-        for item in parse_extracted_claims_json(raw):
-            cause = str(item.get("cause", "")).strip()
-            effect = str(item.get("effect", "")).strip()
-            if not cause or not effect:
-                continue
-            try:
-                pol = int(item.get("polarity", 1))
-                if pol not in (-1, 0, 1):
-                    pol = 1
-                conf = min(1.0, max(0.05, float(item.get("confidence", 0.8))))
-                conds = [str(c) for c in (item.get("boundary_conditions") or []) if str(c).strip()]
-                palace.propose_claim(
-                    cause_name=cause,
-                    relation=str(item.get("relation", "causes") or "causes"),
-                    effect_name=effect,
-                    evidence_ptrs=[ch.chunk_id],
-                    polarity=pol,
-                    mechanism=str(item.get("mechanism", "")),
-                    boundary_conditions=conds,
-                    quantitative_note=str(item.get("quantitative_note", "")),
-                    confidence=conf,
-                )
-                committed += 1
-            except (EpistemicControllerError, ValueError, TypeError):
-                continue
+        try:
+            pol = int(item.get("polarity", 1))
+            if pol not in (-1, 0, 1):
+                pol = 1
+            conf = min(1.0, max(0.05, float(item.get("confidence", 0.8))))
+            conds = [str(c) for c in (item.get("boundary_conditions") or []) if str(c).strip()]
+            palace.propose_claim(
+                cause_name=cause,
+                relation=str(item.get("relation", "causes") or "causes"),
+                effect_name=effect,
+                evidence_ptrs=[chunk_id],
+                polarity=pol,
+                mechanism=str(item.get("mechanism", "")),
+                boundary_conditions=conds,
+                quantitative_note=str(item.get("quantitative_note", "")),
+                confidence=conf,
+            )
+            committed += 1
+        except (EpistemicControllerError, ValueError, TypeError):
+            continue
     return committed
 
 

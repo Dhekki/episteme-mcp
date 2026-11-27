@@ -217,7 +217,7 @@ def retrieve_palace_hybrid_evoscm(
     palace = MentalPalace(scoped_store)
     sleep_rep = palace.sleep_consolidate(llm=llm)
 
-    # Apply epistemic passage weights from EvoSCM to re-rank the original Hybrid RRF candidates
+    # Apply epistemic passage weights from EvoSCM Phase 2 (whole-session supersession)
     weights = palace._passage_epistemic_weights()
     superseded_sessions = {
         scoped_store.chunks[cid].doc_id
@@ -225,25 +225,48 @@ def retrieve_palace_hybrid_evoscm(
         if w <= 0.02 + 1e-6 and cid in scoped_store.chunks
     }
 
+    # EvoSCM Phase 3: sub-session atomic conversational fact supersession
+    fact_rep = palace.extract_and_supersede_facts(llm=llm, query=query)
+    fact_details = list(fact_rep.get("superseded_fact_details", []))
+    latest_fact_sessions = {d["new_doc_id"] for d in fact_details}
+    stale_fact_sessions = (
+        {d["old_doc_id"] for d in fact_details}
+        - superseded_sessions
+        - latest_fact_sessions
+    )
+
     scored: List[Tuple[ColdChunk, float]] = []
     for ch, sc in candidates:
-        w = 0.02 if ch.doc_id in superseded_sessions else 1.0
+        if ch.doc_id in superseded_sessions:
+            w = 0.02
+        elif ch.doc_id in stale_fact_sessions:
+            w = 0.5
+        elif ch.doc_id in latest_fact_sessions:
+            w = 1.15
+        else:
+            w = 1.0
         scored.append((ch, sc * w))
     scored.sort(key=lambda x: x[1], reverse=True)
     final_hits = scored[:top_k]
 
     guardrail_lines: List[str] = []
-    if superseded_sessions:
-        guardrail_lines.append("=== EPISTEMIC GUARDRAILS (SUPERSEDED / OUTDATED SESSIONS) ===")
+    if superseded_sessions or fact_details:
+        guardrail_lines.append("=== EPISTEMIC GUARDRAILS (SUPERSEDED / OUTDATED SESSIONS & FACTS) ===")
         for sid in sorted(superseded_sessions):
             guardrail_lines.append(
                 f"- [SUPERSEDED] Session {sid} (date={session_dates.get(sid, '')}) was superseded by a more recent update; do NOT report its outdated values as current."
+            )
+        for det in fact_details:
+            guardrail_lines.append(
+                f"- [SUPERSEDED FACT] {det['entity']} / {det['attribute']}: outdated value '{det['old_value']}' "
+                f"(session {det['old_doc_id']}) was updated to '{det['new_value']}' (session {det['new_doc_id']}). "
+                f"Report ONLY the updated value."
             )
         guardrail_lines.append("")
 
     body = _format_chunks_context("MENTAL PALACE ACTIVE EXCERPTS (HYBRID + EVOSCM)", final_hits, session_dates)
     ctx = "\n".join(guardrail_lines) + body
-    return ctx, [ch for ch, _ in final_hits], sleep_rep
+    return ctx, [ch for ch, _ in final_hits], {**sleep_rep, **fact_rep}
 
 
 def evaluate_retrieval_metrics(

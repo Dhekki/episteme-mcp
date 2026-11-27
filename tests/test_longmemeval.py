@@ -93,3 +93,96 @@ def test_longmemeval_date_parsing_and_end_to_end_evoscm_suppression() -> None:
     # Verify evaluate_retrieval_metrics handles stale detection cleanly
     m = evaluate_retrieval_metrics([], ["sess_old", "sess_new"], {"sess_old": "2023/05/23", "sess_new": "2023/05/30"})
     assert m["latest_session_id"] == "sess_new" and m["latest_hit"] is False
+
+
+def test_longmemeval_subsession_fact_supersession_when_doc_supersession_compatible() -> None:
+    sample_item = {
+        "question_id": "test_ku_subsession",
+        "question_type": "knowledge-update",
+        "question": "How many Korean restaurants have I tried?",
+        "question_date": "2023/06/05 (Mon) 10:00",
+        "answer": "4",
+        "answer_session_ids": ["sess_old_multi", "sess_new_multi"],
+        "haystack_session_ids": ["sess_old_multi", "sess_new_multi"],
+        "haystack_dates": [
+            "2023/04/10 (Mon) 11:00",
+            "2023/05/18 (Thu) 18:30",
+        ],
+        "haystack_sessions": [
+            [
+                {"role": "user", "content": "I have tried 3 Korean restaurants so far and also started pottery class."},
+                {"role": "assistant", "content": "That's awesome, 3 Korean restaurants and pottery class sound great!"},
+            ],
+            [
+                {"role": "user", "content": "Checked out a new spot tonight, so I've now tried 4 Korean restaurants."},
+                {"role": "assistant", "content": "Nice! 4 Korean restaurants now."},
+            ],
+        ],
+    }
+
+    def _stub_embedder(texts):
+        vecs = []
+        for t in texts:
+            low = t.lower()
+            v0 = 1.0 if ("korean" in low or "restaurant" in low) else 0.1
+            v1 = 1.0 if "pottery" in low else 0.0
+            arr = np.array([v0, v1, 0.05], dtype=np.float32)
+            arr /= np.linalg.norm(arr)
+            vecs.append(arr)
+        return np.stack(vecs, axis=0)
+
+    seen_prompts = []
+
+    class _SubSessionStubLLM:
+        model_name = "stub-subsession"
+        total_calls = 0
+        total_prompt_tokens = 0
+        total_completion_tokens = 0
+        total_reasoning_tokens = 0
+
+        def generate(self, system_prompt: str, user_prompt: str, max_new_tokens: int = 256, temperature: float = 0.0) -> str:
+            self.total_calls += 1
+            if "DOC_SUPERSESSION" in system_prompt or "NEWER_DOC supersedes OLDER_DOC" in system_prompt:
+                return json.dumps({
+                    "verdict": "compatible_or_unrelated",
+                    "reason": "Multi-topic casual chat logs.",
+                })
+            if "atomic fact-tracking" in system_prompt.lower() or "entity-attribute-value" in system_prompt.lower():
+                return json.dumps({
+                    "facts": [
+                        {
+                            "doc_id": "sess_old_multi",
+                            "entity": "user",
+                            "attribute": "korean_restaurants",
+                            "value": "3",
+                            "supersedes_earlier": False,
+                        },
+                        {
+                            "doc_id": "sess_new_multi",
+                            "entity": "user",
+                            "attribute": "korean_restaurants",
+                            "value": "4",
+                            "supersedes_earlier": True,
+                        },
+                    ]
+                })
+            if "reranker" in system_prompt.lower():
+                return json.dumps({"ranked_indices": [0, 1]})
+            if "grader" in system_prompt.lower():
+                return json.dumps({"correct": "4" in user_prompt, "reason": "Matches updated 4 count."})
+            seen_prompts.append(user_prompt)
+            if "[SUPERSEDED FACT]" in user_prompt and "updated to '4'" in user_prompt:
+                return "You have tried 4 Korean restaurants."
+            return "3"
+
+    rep = run_benchmark([sample_item], mode="full", llm=_SubSessionStubLLM(), embedder=_stub_embedder, top_k=1)
+    p_m = rep["systems"]["P_palace_hybrid_evoscm"]
+    assert p_m["judge_accuracy"] == 1.0
+    assert p_m["latest_session_recall_at_k"] == 1.0
+    assert p_m["stale_session_rate_at_k"] == 0.0
+    assert p_m["avg_docs_superseded"] == 0.0
+    palace_prompts = [p for p in seen_prompts if "MENTAL PALACE ACTIVE EXCERPTS" in p]
+    assert len(palace_prompts) == 1
+    assert "[SUPERSEDED FACT]" in palace_prompts[0]
+    assert "outdated value '3' (session sess_old_multi) was updated to '4' (session sess_new_multi)" in palace_prompts[0]
+

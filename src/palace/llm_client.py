@@ -6,7 +6,7 @@ import os
 import re
 import subprocess
 import time
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 EXTRACTION_SYSTEM_PROMPT = """You are a rigorous scientific knowledge extractor building a causal Mental Palace.
 Given a verbatim scientific excerpt with its chunk_id, extract ONLY explicitly stated causal, mechanistic, quantitative, or negative/control claims.
@@ -72,6 +72,51 @@ Return ONLY valid JSON:
 {
   "verdict": "supersedes_older | scoped_coexistence | compatible_or_unrelated",
   "reason": "1-sentence evidence-grounded justification"
+}"""
+
+BATCH_EXTRACTION_SYSTEM_PROMPT = """You are a rigorous scientific knowledge extractor building a causal Mental Palace.
+Given numbered verbatim excerpts ([0] chunk_id=..., [1] chunk_id=..., ...), extract ONLY explicitly stated causal, mechanistic, quantitative, or negative/control claims.
+CRITICAL RULES:
+1. Ground EVERY claim with `"chunk_index"` (the integer 0-based index of the excerpt supporting that claim).
+2. Always capture BOUNDARY CONDITIONS (e.g., 'continuous nutrient perfusion', 'Phase 3 overpressurization', 'production'). Never strip away conditions of validity.
+3. Preserve SPECIFIC entity names (genes/mutants, configs, exact metrics with units). Avoid vague labels.
+4. Explicitly extract NEGATIVE / CONTROL findings using relation 'does_not_cause' or 'does_not_activate' with polarity = -1.
+Return ONLY valid JSON:
+{
+  "claims": [
+    {
+      "chunk_index": 0,
+      "cause": "specific canonical entity or intervention",
+      "relation": "causes | inhibits | requires | does_not_cause | does_not_activate | remodels | reproduces | falsifies",
+      "effect": "specific canonical outcome or phenotype",
+      "polarity": 1,
+      "mechanism": "1-sentence mechanistic explanation",
+      "boundary_conditions": ["explicit condition 1"],
+      "quantitative_note": "exact numbers/units if stated, else empty string",
+      "confidence": 0.9
+    }
+  ]
+}
+Use polarity = 1 for positive/supporting causal links, -1 for inhibiting/negative/absent links."""
+
+FACT_SUPERSESSION_SYSTEM_PROMPT = """You are an atomic fact-tracking analyst for dated conversational and technical sessions.
+Given an optional QUESTION and numbered dated excerpts ([0] doc_id=... | date=... | ...), extract atomic entity-attribute-value facts stated in those excerpts.
+CRITICAL RULES:
+1. Canonicalize `(entity, attribute)` identically across sessions when they refer to the SAME real-world fact (e.g. entity="user", attribute="charity_5k_personal_best", or attribute="korean_restaurants_tried", or attribute="house_budget") so updates align across dates.
+2. Keep UNRELATED topics under distinct `attribute` names so unrelated facts in an older session are NEVER conflated.
+3. Preserve the exact `doc_id` from the excerpt header and the exact `value` (numbers, times, currencies, names).
+4. Set `"supersedes_earlier": true` if an excerpt explicitly or implicitly updates an earlier value for that same `(entity, attribute)`, else `false`.
+Return ONLY valid JSON:
+{
+  "facts": [
+    {
+      "doc_id": "exact doc_id from header",
+      "entity": "canonical subject e.g. user or Rachel",
+      "attribute": "canonical attribute e.g. charity_5k_personal_best",
+      "value": "exact value e.g. 25:50",
+      "supersedes_earlier": true
+    }
+  ]
 }"""
 
 
@@ -395,6 +440,59 @@ def parse_extracted_claims_json(raw_output: str) -> List[Dict[str, Any]]:
         return claims if isinstance(claims, list) else []
     except json.JSONDecodeError:
         return []
+
+
+def extract_document_claims_batched(
+    llm: Any,
+    chunks: Sequence[Any],
+    max_chunks_per_batch: int = 5,
+    max_new_tokens: int = 1024,
+) -> List[Dict[str, Any]]:
+    """Extract causal claims across up to `max_chunks_per_batch` chunks per LLM call.
+
+    Safely resolves `chunk_index` back to the exact `ColdChunk.chunk_id` in the batch
+    (falling back to `batch[0].chunk_id` if omitted or out of range).
+    """
+    if not chunks:
+        return []
+    batch_size = max(1, int(max_chunks_per_batch))
+    extracted: List[Dict[str, Any]] = []
+
+    for start in range(0, len(chunks), batch_size):
+        batch = list(chunks[start : start + batch_size])
+        valid_ids = {ch.chunk_id for ch in batch}
+        blocks: List[str] = []
+        for idx, ch in enumerate(batch):
+            blocks.append(
+                f"[{idx}] chunk_id={ch.chunk_id} | doc_id={ch.doc_id} | section={ch.section}\n"
+                f"{ch.text}"
+            )
+        user_prompt = "\n\n---\n\n".join(blocks)
+        raw = llm.generate(
+            BATCH_EXTRACTION_SYSTEM_PROMPT,
+            user_prompt,
+            max_new_tokens=max_new_tokens,
+            temperature=0.0,
+        )
+        for item in parse_extracted_claims_json(raw):
+            if not isinstance(item, dict):
+                continue
+            resolved_cid = batch[0].chunk_id
+            raw_idx = item.get("chunk_index")
+            if raw_idx is not None and not isinstance(raw_idx, bool):
+                try:
+                    idx_int = int(raw_idx)
+                    if 0 <= idx_int < len(batch):
+                        resolved_cid = batch[idx_int].chunk_id
+                except (ValueError, TypeError):
+                    pass
+            if resolved_cid not in valid_ids:
+                resolved_cid = batch[0].chunk_id
+            enriched = dict(item)
+            enriched["chunk_id"] = resolved_cid
+            extracted.append(enriched)
+
+    return extracted
 
 
 def parse_json_object(raw_output: str) -> Dict[str, Any]:
