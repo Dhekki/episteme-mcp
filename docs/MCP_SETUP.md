@@ -12,7 +12,7 @@
 ## 1. Quick Start with `uvx` or Local Install
 
 ```bash
-# Run MCP server directly via uvx (once published to PyPI)
+# Run MCP server directly via uvx
 uvx episteme-mcp --palace-dir ./palace_data --default-profile full_cloud
 
 # Ingest a local docs/, ADR folder, or Obsidian vault (incremental sha256 + auto-supersession on edits)
@@ -48,7 +48,7 @@ printf '%s\n%s\n' \
 
 ## 2. Client Configurations
 
-Replace `/home/dhekki/Documents/Projects/AGI` and `./palace_data` if your checkout or knowledge base directory lives elsewhere. Add `PALACE_SLEEP_LLM_*` under `env` only if you want `use_llm_adjudicator=true` during sleep consolidation.
+Replace `./palace_data` with an absolute path if your client launches from a different working directory. Add `PALACE_SLEEP_LLM_*` under `env` only if you want `use_llm_adjudicator=true` during sleep consolidation.
 
 ### Antigravity (`mcp_config.json`)
 
