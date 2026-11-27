@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Runtime palace data & benchmark outputs
+palace_data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+experiments/**/outputs/
+*.zip
+
+# OS & editor
+.DS_Store
+.env
