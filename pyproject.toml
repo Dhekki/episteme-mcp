@@ -43,6 +43,11 @@ dev = [
   "pytest>=7.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Dhekki/episteme-mcp"
+Repository = "https://github.com/Dhekki/episteme-mcp"
+Issues = "https://github.com/Dhekki/episteme-mcp/issues"
+
 [project.scripts]
 episteme-mcp = "palace.cli:main"
 mental-palace-mcp = "palace.mcp_server:main"
