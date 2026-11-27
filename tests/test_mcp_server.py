@@ -360,7 +360,7 @@ def test_mcp_stdio_protocol_and_error_handling(tmp_path: Path) -> None:
 
     by_id = {r["id"]: r for r in responses if r.get("id") is not None}
     assert by_id[1]["result"]["protocolVersion"] == "2025-03-26"
-    assert by_id[1]["result"]["serverInfo"]["name"] == "mental-palace"
+    assert by_id[1]["result"]["serverInfo"]["name"] == "episteme-mcp"
     assert by_id[2]["result"] == {}
 
     parse_errs = [r for r in responses if r.get("error", {}).get("code") == -32700]

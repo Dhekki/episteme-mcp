@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mental-palace"
+name = "episteme-mcp"
 version = "0.4.0"
-description = "Zero-infrastructure epistemic memory and living knowledge runtime (SQLite+FTS5, EvoSCM, Dual-Layer Epistemic PPR, and MCP stdio server)."
+description = "Zero-infrastructure epistemic memory and living knowledge MCP server (SQLite+FTS5, EvoSCM belief revision, Dual-Layer Epistemic PPR)."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -44,6 +44,7 @@ dev = [
 ]
 
 [project.scripts]
+episteme-mcp = "palace.mcp_server:main"
 mental-palace-mcp = "palace.mcp_server:main"
 
 [tool.setuptools.packages.find]
