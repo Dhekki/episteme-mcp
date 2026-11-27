@@ -34,7 +34,7 @@ VALID_STORAGE_MODES: Tuple[str, ...] = ("sqlite", "json", "auto")
 SUPPORTED_PROTOCOL_VERSIONS: Tuple[str, ...] = ("2024-11-05", "2025-03-26")
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "episteme-mcp"
-SERVER_VERSION = "0.5.0"
+SERVER_VERSION = "0.5.1"
 
 
 def _log_stderr(msg: str) -> None:
