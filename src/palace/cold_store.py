@@ -15,6 +15,7 @@ import re
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
+from collections.abc import MutableMapping
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
@@ -104,7 +105,7 @@ class ColdStore:
         embed_model_name: str = "",
     ) -> None:
         self.documents: Dict[str, ColdDocument] = {}
-        self.chunks: Dict[str, ColdChunk] = {}
+        self.chunks: MutableMapping[str, ColdChunk] = {}
         # Lightweight BM25 index structures (rebuilt cheaply in CPU)
         self._chunk_tokens: Dict[str, Counter] = {}
         self._chunk_lens: Dict[str, int] = {}
@@ -226,13 +227,14 @@ class ColdStore:
         return self.chunks.get(chunk_id)
 
     def get_chunks(self, chunk_ids: Iterable[str]) -> List[ColdChunk]:
-        seen = set()
-        out: List[ColdChunk] = []
-        for cid in chunk_ids:
-            if cid not in seen and cid in self.chunks:
-                seen.add(cid)
-                out.append(self.chunks[cid])
-        return out
+        ordered_ids = [cid for cid in dict.fromkeys(chunk_ids) if cid in self.chunks]
+        if not ordered_ids:
+            return []
+        get_many = getattr(self.chunks, "get_many", None)
+        if callable(get_many):
+            by_id = get_many(ordered_ids)
+            return [by_id[cid] for cid in ordered_ids if cid in by_id]
+        return [self.chunks[cid] for cid in ordered_ids]
 
     def search_bm25(
         self,
@@ -261,15 +263,25 @@ class ColdStore:
             and self._sqlite_path
             and len(self._sqlite_synced_chunks) == len(self.chunks)
         ):
-            from .sqlite_store import search_fts5_bm25
+            from .sqlite_store import _search_fts5_bm25_checked
 
-            fts_hits = search_fts5_bm25(
+            fts_hits = _search_fts5_bm25_checked(
                 self._sqlite_path,
                 q_tokens,
                 top_k=top_k,
                 exclude_sections=exclude_sections,
             )
-            if fts_hits:
+            if fts_hits is not None:
+                if not fts_hits:
+                    return []
+                get_many = getattr(self.chunks, "get_many", None)
+                if callable(get_many):
+                    by_id = get_many([cid for cid, _ in fts_hits])
+                    return [
+                        (by_id[cid], sc)
+                        for cid, sc in fts_hits
+                        if cid in by_id
+                    ]
                 return [
                     (self.chunks[cid], sc)
                     for cid, sc in fts_hits
@@ -320,9 +332,14 @@ class ColdStore:
         missing = [cid for cid in chunk_ids if cid not in self._chunk_embeddings and cid in self.chunks]
         if not missing:
             return
+        get_many = getattr(self.chunks, "get_many", None)
         for start in range(0, len(missing), batch_size):
             batch_ids = missing[start : start + batch_size]
-            batch_texts = [self.chunks[cid].text for cid in batch_ids]
+            if callable(get_many):
+                fetched = get_many(batch_ids)
+                batch_texts = [fetched[cid].text for cid in batch_ids]
+            else:
+                batch_texts = [self.chunks[cid].text for cid in batch_ids]
             vecs = np.asarray(self.embedder(batch_texts), dtype=np.float32)
             if vecs.ndim == 1:
                 vecs = vecs.reshape(1, -1)
@@ -341,11 +358,19 @@ class ColdStore:
         """Opt-in dense semantic search over ColdStore chunks (returns [] if no embedder configured)."""
         if self.embedder is None or not self.chunks:
             return []
-        eligible_ids = [
-            cid
-            for cid, ch in self.chunks.items()
-            if not (exclude_sections and ch.section in exclude_sections)
-        ]
+        if exclude_sections:
+            get_excl = getattr(self.chunks, "get_excluded_ids_by_section", None)
+            if callable(get_excl):
+                excluded_ids = get_excl(exclude_sections)
+                eligible_ids = [cid for cid in self.chunks.keys() if cid not in excluded_ids]
+            else:
+                eligible_ids = [
+                    cid
+                    for cid, ch in self.chunks.items()
+                    if ch.section not in exclude_sections
+                ]
+        else:
+            eligible_ids = list(self.chunks.keys())
         if not eligible_ids:
             return []
         self._ensure_chunk_embeddings(eligible_ids)
@@ -362,11 +387,18 @@ class ColdStore:
         mat = np.stack([self._chunk_embeddings[cid] for cid in valid_ids], axis=0)
         sims = mat @ q_vec
         top_idx = np.argsort(-sims)[:top_k]
-        return [
-            (self.chunks[valid_ids[int(idx)]], float(sims[int(idx)]))
+        selected = [
+            (valid_ids[int(idx)], float(sims[int(idx)]))
             for idx in top_idx
             if float(sims[int(idx)]) > 0.0
         ]
+        if not selected:
+            return []
+        get_many = getattr(self.chunks, "get_many", None)
+        if callable(get_many):
+            by_id = get_many([cid for cid, _ in selected])
+            return [(by_id[cid], sc) for cid, sc in selected if cid in by_id]
+        return [(self.chunks[cid], sc) for cid, sc in selected]
 
     def search_hybrid(
         self,
